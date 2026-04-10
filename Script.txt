@@ -1,0 +1,233 @@
+
+
+
+ALTER TABLE "Outer"
+ADD "Corner_Paper_Erp_Id_1" VARCHAR(150),
+ADD "Corner_Paper_Erp_Name_1" VARCHAR(220),
+ADD "Corner_Num_1" VARCHAR(25),
+ADD "Corner_Paper_Erp_Id_2" VARCHAR(150),
+ADD "Corner_Paper_Erp_Name_2" VARCHAR(220),
+ADD "Corner_Num_2" VARCHAR(25),
+ADD "Weight" VARCHAR(25);
+
+//Add Null to Exist row
+
+UPDATE "Outer"
+SET "Corner_Paper_Erp_Id_1" = COALESCE("Corner_Paper_Erp_Id_1", '-'),
+    "Corner_Paper_Erp_Name_1" = COALESCE("Corner_Paper_Erp_Name_1", '-'),
+    "Corner_Num_1" = COALESCE("Corner_Num_1", '-'),
+    "Corner_Paper_Erp_Id_2" = COALESCE("Corner_Paper_Erp_Id_2", '-'),
+    "Corner_Paper_Erp_Name_2" = COALESCE("Corner_Paper_Erp_Name_2", '-'),
+    "Corner_Num_2" = COALESCE("Corner_Num_2", '-'),
+    "Weight" = COALESCE("Weight", '-');
+
+
+
+//call database connection
+const dbconnect = require('../middleware/Dbconnect');
+const { logUpdate } = require('../utility/updateLog');
+
+//Get all record
+const getOuters = async (req, res) => {
+    try {
+        dbconnect.query(`SELECT * FROM "Outer" ORDER BY -id ASC`, (err, result) => {
+            if (err) {
+                res.status(500).json({
+                    success: false,
+                    msg: "ดึงข้อมูลไม่สำเร็จ",
+                    data: err // 'result' would be undefined in case of error
+                });
+            } else {
+                res.status(200).json({
+                    success: true,
+                    msg: "ดึงข้อมูลทั้งหมดได้สำเร็จ",
+                    data: result.rows // PostgreSQL returns data in 'rows'
+                });
+            }
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            success: false,
+            msg: "มีปัญาเกิดขึ้นระว่างการดึงข้อมูล",
+            data: error
+        });
+    }
+};
+
+//Get Single record by id
+const getOuter = async (req,res) =>{
+    const id = req.params.id
+    try {
+        dbconnect.query('SELECT * FROM "Outer" WHERE id = $1' , [id],(err, result) =>{
+            if(err){
+                console.log(err);
+                res.status(500).json({
+                    success: true,
+                    msg: `ดึงข้อมูลไม่สำเร็จ`,
+                    data: err
+                })
+            }else{
+                res.status(200).json({
+                    success: true,
+                    msg: `ดึงข้อมูลทั้งหมดได้สำเร็จ`,
+                    data: result.rows
+                });
+            }
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: true,
+            msg: `มีปัญาเกิดขึ้นระว่างการดึงข้อมูล`,
+            data: error
+        })
+    }
+
+}
+
+//post outer
+const postOuter = async (req, res) =>{
+    const userEmail = req.user.email; // This email comes from requireAuth
+    const { Outer_Id, Erp_Id_Outer, Name_Erp_Outer, Num_Outer, Erp_Id_Inner, Name_Erp_Inner, Die_Cut, Set_Per_Outer, Outer_Per_pallet, Set_Per_Pallet, CreateBy, Corner_Paper_Erp_Id_1, Corner_Paper_Erp_Name_1, Corner_Num_1, Corner_Paper_Erp_Id_2, Corner_Paper_Erp_Name_2, Corner_Num_2, Weight } = req.body;
+    try {
+        // Check for duplicate Outer_Id
+        const sqlCheck = `SELECT * FROM "Outer" WHERE "Outer_Id" = $1`;
+        const checkResult = await dbconnect.query(sqlCheck, [Outer_Id]);
+
+        if (checkResult.rows.length > 0) {
+            return res.status(400).json({
+                success: false,
+                data: checkResult.rows,
+                msg: `รหัสสินค้าสำเร็จรูป: ${Outer_Id} มีในฐานข้อมูลอยู่แล้ว กรุณาลองรหัสใหม่!`
+            });
+        }
+        //Insert New Record
+        const sqlCommand = `INSERT INTO "Outer" ("Outer_Id", "Erp_Id_Outer", "Name_Erp_Outer", "Num_Outer", "Erp_Id_Inner", "Name_Erp_Inner", "Die_Cut", "Set_Per_Outer", "Outer_Per_pallet", "Set_Per_Pallet", "CreateBy", "Corner_Paper_Erp_Id_1", "Corner_Paper_Erp_Name_1", "Corner_Num_1", "Corner_Paper_Erp_Id_2", "Corner_Paper_Erp_Name_2", "Corner_Num_2", "Weight")
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) RETURNING *
+        `;
+        const values = [Outer_Id, Erp_Id_Outer, Name_Erp_Outer, Num_Outer, Erp_Id_Inner, Name_Erp_Inner, Die_Cut ,Set_Per_Outer, Outer_Per_pallet, Set_Per_Pallet, userEmail, Corner_Paper_Erp_Id_1, Corner_Paper_Erp_Name_1, Corner_Num_1, Corner_Paper_Erp_Id_2, Corner_Paper_Erp_Name_2, Corner_Num_2, Weight];
+
+        const insertResult = await dbconnect.query(sqlCommand, values);
+
+        return res.status(200).json({
+            success: true,
+            data: insertResult.rows,
+            msg: `รหัสกล่อง: ${Outer_Id} บันทึกได้สำเร็จ ครับ`
+        });
+    } catch (error) {
+        console.log('Outer post', error)
+        return res.status(500).json({
+            success: false,
+            data: error,
+            msg: "มีข้อผิดพลาดเกิดขึ้นระหว่างการบันทึกข้อมูล กรุณาลองอีกครั้ง"
+        });
+    }
+
+}
+
+//update outer
+const updateOuter = async (req, res) =>{
+    const id = req.params.id;
+    const userEmail = req.user.email; // Authenticated user email
+    const { Outer_Id, Erp_Id_Outer, Name_Erp_Outer, Num_Outer, Erp_Id_Inner, Name_Erp_Inner, Die_Cut, Set_Per_Outer, Outer_Per_pallet, Set_Per_Pallet, CreateBy, Corner_Paper_Erp_Id_1, Corner_Paper_Erp_Name_1, Corner_Num_1, Corner_Paper_Erp_Id_2, Corner_Paper_Erp_Name_2, Corner_Num_2, Weight } = req.body;
+    try {
+        // Retrieve current record before update
+        const currentValueSql = `SELECT * FROM "Outer" WHERE id = $1`;
+        const currentValueResult = await dbconnect.query(currentValueSql, [id]);
+        const currentValue = currentValueResult.rows[0];
+        //Check if currentValue Exist
+        if (!currentValue) {
+            return res.status(404).json({
+                success: false,
+                msg: `ไม่พบข้อมูลที่มีรหัส: ${Outer_Id}`,
+            });
+        }
+        //Update Query
+        // const updateSql = `UPDATE "Outer" SET "Outer_Id" = $1, "Erp_Id_Outer" = $2, "Name_Erp_Outer" = $3, "Num_Outer" = $4, "Erp_Id_Inner" = $5, "Name_Erp_Inner" = $6, "Die_Cut" = $7, "Set_Per_Outer" = $8, "Outer_Per_pallet" = $9, "Set_Per_Pallet" = $10, "CreateBy" = $11 WHERE "id" = $12 RETURNING *`;
+        // const values = [Outer_Id, Erp_Id_Outer, Name_Erp_Outer, Num_Outer, Erp_Id_Inner, Name_Erp_Inner, Die_Cut, Set_Per_Outer, Outer_Per_pallet, Set_Per_Pallet, CreateBy, id];
+        const updateSql = `
+            UPDATE "Outer" 
+            SET "Outer_Id" = $1, 
+                "Erp_Id_Outer" = $2, 
+                "Name_Erp_Outer" = $3, 
+                "Num_Outer" = $4, 
+                "Erp_Id_Inner" = $5, 
+                "Name_Erp_Inner" = $6, 
+                "Die_Cut" = $7, 
+                "Set_Per_Outer" = $8, 
+                "Outer_Per_pallet" = $9, 
+                "Set_Per_Pallet" = $10, 
+                "CreateBy" = $11,
+                "Corner_Paper_Erp_Id_1" = $12,
+                "Corner_Paper_Erp_Name_1" = $13,
+                "Corner_Num_1" = $14,
+                "Corner_Paper_Erp_Id_2" = $15,
+                "Corner_Paper_Erp_Name_2" = $16,
+                "Corner_Num_2" = $17,
+                "Weight" = $18
+            WHERE "id" = $19 
+            RETURNING *
+        `;
+
+        const values = [
+        Outer_Id, Erp_Id_Outer, Name_Erp_Outer, Num_Outer,
+        Erp_Id_Inner, Name_Erp_Inner, Die_Cut, Set_Per_Outer,
+        Outer_Per_pallet, Set_Per_Pallet, CreateBy,
+        Corner_Paper_Erp_Id_1, Corner_Paper_Erp_Name_1, Corner_Num_1,
+        Corner_Paper_Erp_Id_2, Corner_Paper_Erp_Name_2, Corner_Num_2,
+        Weight, id
+        ];
+        const updateResult = await dbconnect.query(updateSql, values);
+        const updatedRecord = updateResult.rows[0];
+
+        const columns = [
+            "Outer_Id", "Erp_Id_Outer", "Name_Erp_Outer", "Num_Outer", "Erp_Id_Inner", "Name_Erp_Inner", "Die_Cut", "Set_Per_Outer", "Outer_Per_pallet", "Set_Per_Pallet", "CreateBy", "Corner_Paper_Erp_Id_1", "Corner_Paper_Erp_Name_1", "Corner_Num_1", "Corner_Paper_Erp_Id_2", "Corner_Paper_Erp_Name_2", "Corner_Num_2", "Weight"
+        ];
+        for (const column of columns) {
+            const oldValue = currentValue[column];
+            const newValue = req.body[column];
+            if (oldValue !== newValue) {
+                await logUpdate("Outer", column, id, oldValue, newValue, "updated" , userEmail);
+            }
+        }
+
+        // Response
+        res.status(200).json({
+            success: true,
+            data: updatedRecord,
+            msg: `อัปเดตข้อมูล: ${Outer_Id} สำเร็จ`,
+        });        
+
+    } catch (error) {
+        console.error("Error updating BOM:", error);
+        res.status(500).json({
+            success: false,
+            msg: `เกิดข้อผิดพลาดขณะอัปเดตข้อมูล: ${Outer_Id} กรุณาลองอีกครั้ง.`,
+            data: error.message,
+        });
+    }
+
+}
+
+
+module.exports = {
+    getOuters,
+    getOuter,
+    postOuter,
+    updateOuter
+
+}
+
+
+			
+			"Outer"."Corner_Paper_Erp_Id_1", "Outer"."Corner_Paper_Erp_Name_1", "Outer"."Corner_Num_1",
+			"Outer"."Corner_Paper_Erp_Id_2", "Outer"."Corner_Paper_Erp_Name_2", "Outer"."Corner_Num_2",
+			"Shim"."Compact_No_Modify","Data_Sheet_Weight"."Data_Sheet_No",
+
+
+        Corner_Paper_Erp_Id_1: 'รหัส ERP กระดาษฉากครอบมุมพาเลท',
+        Corner_Paper_Erp_Name_1: 'ชื่อ ERP กระดาษฉากครอบมุมพาเลท',
+        Corner_Num_1: 'จำนวนกระดาษฉากครอบมุมพาเลท',
+        Corner_Paper_Erp_Id_2: 'รหัส ERP กระดาษฉากครอบรองสายรัด',
+        Corner_Paper_Erp_Name_2: 'ชื่อ ERP กระดาษฉากครอบรองสายรัด',
+        Corner_Num_2: 'จำนวนกระดาษฉากครอบรองสายรัด',
