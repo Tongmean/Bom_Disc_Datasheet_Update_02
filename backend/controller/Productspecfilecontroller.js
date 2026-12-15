@@ -70,9 +70,9 @@ const getProductspecfile = async (req, res) => {
         });
     }
 };
-
+const ASSETS_ROOT = path.resolve('X:/RD/RDGROUP/115. Tongmean/000 Sytem Assets/Bom_Disc/Assets');
 // Ensure the upload directory exists
-const uploadDir = path.join(__dirname, '../Assets/Productspec');
+const uploadDir = path.join(ASSETS_ROOT, 'Productspec');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 // Configure Multer for file storage

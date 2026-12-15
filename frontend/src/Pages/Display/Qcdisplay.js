@@ -29,7 +29,8 @@ const Qcdisplay = () => {
 
 
   const columnDefs = [
-    { headerName: 'รหัส ERP (Code_Fg)', field: 'Code_Fg', checkboxSelection: true, headerCheckboxSelection: true , pinned: 'left', cellStyle: { backgroundColor: "#FFF3CD" }},
+    { headerName: 'Production_code', field: 'Production_Code', checkboxSelection: true, headerCheckboxSelection: true , pinned: 'left', cellStyle: { backgroundColor: "#FFF3CD" }},
+    { headerName: 'รหัส ERP (Code_Fg)', field: 'Code_Fg', pinned: 'left', cellStyle: { backgroundColor: "#FFF3CD" }},
      { headerName: 'เบอร์', field: 'Num' },
     { headerName: 'Part No.', field: 'Part_No' },
     { headerName: 'Code การขาย', field: 'Sale_Code_Bom' },

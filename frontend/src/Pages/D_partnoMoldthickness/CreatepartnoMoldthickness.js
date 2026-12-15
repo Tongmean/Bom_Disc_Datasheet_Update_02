@@ -106,6 +106,7 @@ const CreatepartnoMoldthickness = () => {
             ...row,
             area:      row.area      ? parseFloat(row.area.split('_')[1])      : null,
             thickness: row.thickness ? parseFloat(row.thickness.split('_')[1]) : null,
+            thicknesslining: row.thicknesslining ? parseFloat(row.thicknesslining.split('_')[1]) : null,
         }));
 
         const payload = { partno_mold_thickness: rows };

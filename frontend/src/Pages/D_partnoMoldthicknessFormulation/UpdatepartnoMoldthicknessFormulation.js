@@ -385,7 +385,7 @@ const dedup = (arr) => [...new Map(arr.map((o) => [o.value, o])).values()];
 
 const UpdatepartnoMoldthicknessFormulation = () => {
     const { partno_mold_thickness_fomulation } = useParams();
-
+    console.log("partno_mold_thickness_fomulation",partno_mold_thickness_fomulation)
     const [form] = Form.useForm();
     const [isPending, setIsPending] = useState(false);
     const [notification, setNotification] = useState(null);
@@ -748,7 +748,11 @@ const UpdatepartnoMoldthicknessFormulation = () => {
                             <Button
                                 type="default"
                                 className="me-2"
-                                onClick={() => navigate('/partnoMoldthicknessFormulation')}
+                                onClick={() => 
+                                     navigate('/partnoMoldthicknessFormulation', {
+                                        state: { highlight: String(partno_mold_thickness_fomulation) },
+                                    })
+                                }
                             >
                                 Back
                             </Button>

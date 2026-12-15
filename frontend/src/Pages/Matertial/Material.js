@@ -11,6 +11,7 @@ import { SocketContext } from '../../Context/SocketContext';
 // ✅ Import at top
 import DeleteConfirmModal from '../../Components/DeleteConfirmModal';
 import { useAuthContext } from '../../Hook/useAuthContext';
+import DeleteMultipleConfirm from './DeleteMultipleConfirm';
 const { Option } = Select;
 const Material = () =>{
     const { user } = useAuthContext();
@@ -38,7 +39,7 @@ const Material = () =>{
     const { lastEvent } = useContext(SocketContext);
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
     const [recordToDelete, setRecordToDelete] = useState(null);
-
+    const [selectedRows, setSelectedRows] = useState([]);
     const columnDefs = [
         { headerName: 'ที่', field: 'id', checkboxSelection: true, headerCheckboxSelection: true},
         { headerName: 'Compact_No (ปรับ)', field: 'Compact_No_Modify' , pinned: 'left' },
@@ -267,7 +268,9 @@ const Material = () =>{
     const onSelectionChanged = () => {
         const selectedRows = gridApi.getSelectedRows();
         console.log('Selected rows:', selectedRows);
-        console.log('Selected rows:', selectedRows.length);
+        // console.log('Selected rows:', selectedRows.length);
+        setSelectedRows(selectedRows);
+
         setSelectedRow(selectedRows.length)
     };
 
@@ -378,6 +381,10 @@ const Material = () =>{
                 <button className='btn btn-warning btn-sm' style={{ marginBottom: '10px' ,marginLeft: '10px'}} onClick={handleOnClickbyexcel}>เพิ่มรายการ By Excel</button>
                 <ExcelExportButton gridApi={gridApi} columnDefs={columnDefs} sellectrow = {sellectrow} Tablename = "Component-Part"/>
                 <ClipboardButton gridApi={gridApi} columnDefs={columnDefs} />
+                <DeleteMultipleConfirm
+                    selectedRows={selectedRows}
+                    onSuccess={load}
+                />
             </div>
             {loading ? (
                 <div className="d-flex justify-content-center align-items-center" style={{ height: '100vh' }}>
@@ -409,6 +416,7 @@ const Material = () =>{
                 onConfirm={handleConfirmDelete}
                 onCancel={() => setDeleteModalOpen(false)}
             />
+
 
         </>
     )

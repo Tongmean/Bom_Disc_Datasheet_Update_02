@@ -65,7 +65,7 @@ const getOuter = async (req,res) =>{
 const postOuter = async (req, res) =>{
     const userEmail = req.user.email; // This email comes from requireAuth
     const { Outer_Id, Erp_Id_Outer, Name_Erp_Outer, Num_Outer, Erp_Id_Inner, Name_Erp_Inner, Die_Cut, Set_Per_Outer, Outer_Per_pallet, Set_Per_Pallet, CreateBy, Corner_Paper_Erp_Id_1, Corner_Paper_Erp_Name_1, Corner_Num_1, Corner_Paper_Erp_Id_2, Corner_Paper_Erp_Name_2, Corner_Num_2, Weight,
-        Plywood_Erp_Id, Plywood_Erp_Name, Plywood_Num, Palete_Erp_Id, Palete_Erp_Name, Palete_Num
+        Plywood_Erp_Id, Plywood_Erp_Name, Plywood_Num, Palete_Erp_Id, Palete_Erp_Name, Palete_Num, Corrugate_paper_Erp_Id, Corrugate_paper_Erp_Name, Corrugate_paper_Num
      } = req.body;
     try {
         // Check for duplicate Outer_Id
@@ -80,10 +80,10 @@ const postOuter = async (req, res) =>{
             });
         }
         //Insert New Record
-        const sqlCommand = `INSERT INTO "Outer" ("Outer_Id", "Erp_Id_Outer", "Name_Erp_Outer", "Num_Outer", "Erp_Id_Inner", "Name_Erp_Inner", "Die_Cut", "Set_Per_Outer", "Outer_Per_pallet", "Set_Per_Pallet", "CreateBy", "Corner_Paper_Erp_Id_1", "Corner_Paper_Erp_Name_1", "Corner_Num_1", "Corner_Paper_Erp_Id_2", "Corner_Paper_Erp_Name_2", "Corner_Num_2", "Weight", "Plywood_Erp_Id", "Plywood_Erp_Name", "Plywood_Num", "Palete_Erp_Id", "Palete_Erp_Name", "Palete_Num")
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24) RETURNING *
+        const sqlCommand = `INSERT INTO "Outer" ("Outer_Id", "Erp_Id_Outer", "Name_Erp_Outer", "Num_Outer", "Erp_Id_Inner", "Name_Erp_Inner", "Die_Cut", "Set_Per_Outer", "Outer_Per_pallet", "Set_Per_Pallet", "CreateBy", "Corner_Paper_Erp_Id_1", "Corner_Paper_Erp_Name_1", "Corner_Num_1", "Corner_Paper_Erp_Id_2", "Corner_Paper_Erp_Name_2", "Corner_Num_2", "Weight", "Plywood_Erp_Id", "Plywood_Erp_Name", "Plywood_Num", "Palete_Erp_Id", "Palete_Erp_Name", "Palete_Num", "Corrugate_paper_Erp_Id", "Corrugate_paper_Erp_Name", "Corrugate_paper_Num")
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27) RETURNING *
         `;
-        const values = [Outer_Id, Erp_Id_Outer, Name_Erp_Outer, Num_Outer, Erp_Id_Inner, Name_Erp_Inner, Die_Cut ,Set_Per_Outer, Outer_Per_pallet, Set_Per_Pallet, userEmail, Corner_Paper_Erp_Id_1, Corner_Paper_Erp_Name_1, Corner_Num_1, Corner_Paper_Erp_Id_2, Corner_Paper_Erp_Name_2, Corner_Num_2, Weight, Plywood_Erp_Id, Plywood_Erp_Name, Plywood_Num, Palete_Erp_Id, Palete_Erp_Name, Palete_Num];
+        const values = [Outer_Id, Erp_Id_Outer, Name_Erp_Outer, Num_Outer, Erp_Id_Inner, Name_Erp_Inner, Die_Cut ,Set_Per_Outer, Outer_Per_pallet, Set_Per_Pallet, userEmail, Corner_Paper_Erp_Id_1, Corner_Paper_Erp_Name_1, Corner_Num_1, Corner_Paper_Erp_Id_2, Corner_Paper_Erp_Name_2, Corner_Num_2, Weight, Plywood_Erp_Id, Plywood_Erp_Name, Plywood_Num, Palete_Erp_Id, Palete_Erp_Name, Palete_Num, Corrugate_paper_Erp_Id, Corrugate_paper_Erp_Name, Corrugate_paper_Num];
 
         const insertResult = await dbconnect.query(sqlCommand, values);
 
@@ -107,7 +107,7 @@ const postOuter = async (req, res) =>{
 const updateOuter = async (req, res) =>{
     const id = req.params.id;
     const userEmail = req.user.email; // Authenticated user email
-    const { Outer_Id, Erp_Id_Outer, Name_Erp_Outer, Num_Outer, Erp_Id_Inner, Name_Erp_Inner, Die_Cut, Set_Per_Outer, Outer_Per_pallet, Set_Per_Pallet, CreateBy, Corner_Paper_Erp_Id_1, Corner_Paper_Erp_Name_1, Corner_Num_1, Corner_Paper_Erp_Id_2, Corner_Paper_Erp_Name_2, Corner_Num_2, Weight,Plywood_Erp_Id, Plywood_Erp_Name, Plywood_Num, Palete_Erp_Id, Palete_Erp_Name, Palete_Num } = req.body;
+    const { Outer_Id, Erp_Id_Outer, Name_Erp_Outer, Num_Outer, Erp_Id_Inner, Name_Erp_Inner, Die_Cut, Set_Per_Outer, Outer_Per_pallet, Set_Per_Pallet, CreateBy, Corner_Paper_Erp_Id_1, Corner_Paper_Erp_Name_1, Corner_Num_1, Corner_Paper_Erp_Id_2, Corner_Paper_Erp_Name_2, Corner_Num_2, Weight,Plywood_Erp_Id, Plywood_Erp_Name, Plywood_Num, Palete_Erp_Id, Palete_Erp_Name, Palete_Num, Corrugate_paper_Erp_Id, Corrugate_paper_Erp_Name, Corrugate_paper_Num } = req.body;
     try {
         // Retrieve current record before update
         const currentValueSql = `SELECT * FROM "Outer" WHERE id = $1`;
@@ -148,8 +148,11 @@ const updateOuter = async (req, res) =>{
                 "Plywood_Num" = $21,
                 "Palete_Erp_Id" = $22,
                 "Palete_Erp_Name" = $23,
-                "Palete_Num" = $24
-            WHERE "id" = $25
+                "Palete_Num" = $24,
+                "Corrugate_paper_Erp_Id" = $25,
+                "Corrugate_paper_Erp_Name" = $26,
+                "Corrugate_paper_Num" = $27
+            WHERE "id" = $28
             RETURNING *
         `;
 
@@ -159,13 +162,14 @@ const updateOuter = async (req, res) =>{
         Outer_Per_pallet, Set_Per_Pallet, CreateBy,
         Corner_Paper_Erp_Id_1, Corner_Paper_Erp_Name_1, Corner_Num_1,
         Corner_Paper_Erp_Id_2, Corner_Paper_Erp_Name_2, Corner_Num_2,
-        Weight, Plywood_Erp_Id, Plywood_Erp_Name, Plywood_Num, Palete_Erp_Id, Palete_Erp_Name, Palete_Num, id
+        Weight, Plywood_Erp_Id, Plywood_Erp_Name, Plywood_Num, Palete_Erp_Id, Palete_Erp_Name, Palete_Num,
+        Corrugate_paper_Erp_Id, Corrugate_paper_Erp_Name, Corrugate_paper_Num, id
         ];
         const updateResult = await dbconnect.query(updateSql, values);
         const updatedRecord = updateResult.rows[0];
 
         const columns = [
-            "Outer_Id", "Erp_Id_Outer", "Name_Erp_Outer", "Num_Outer", "Erp_Id_Inner", "Name_Erp_Inner", "Die_Cut", "Set_Per_Outer", "Outer_Per_pallet", "Set_Per_Pallet", "CreateBy", "Corner_Paper_Erp_Id_1", "Corner_Paper_Erp_Name_1", "Corner_Num_1", "Corner_Paper_Erp_Id_2", "Corner_Paper_Erp_Name_2", "Corner_Num_2", "Weight", "Plywood_Erp_Id", "Plywood_Erp_Name", "Plywood_Num", "Palete_Erp_Id", "Palete_Erp_Name", "Palete_Num"
+            "Outer_Id", "Erp_Id_Outer", "Name_Erp_Outer", "Num_Outer", "Erp_Id_Inner", "Name_Erp_Inner", "Die_Cut", "Set_Per_Outer", "Outer_Per_pallet", "Set_Per_Pallet", "CreateBy", "Corner_Paper_Erp_Id_1", "Corner_Paper_Erp_Name_1", "Corner_Num_1", "Corner_Paper_Erp_Id_2", "Corner_Paper_Erp_Name_2", "Corner_Num_2", "Weight", "Plywood_Erp_Id", "Plywood_Erp_Name", "Plywood_Num", "Palete_Erp_Id", "Palete_Erp_Name", "Palete_Num", "Corrugate_paper_Erp_Id", "Corrugate_paper_Erp_Name", "Corrugate_paper_Num"
         ];
         for (const column of columns) {
             const oldValue = currentValue[column];

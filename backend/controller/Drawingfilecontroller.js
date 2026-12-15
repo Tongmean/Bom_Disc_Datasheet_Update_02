@@ -67,9 +67,9 @@ const getDrawingfile = async (req, res) => {
     }
 };
 
-
+const ASSETS_ROOT = path.resolve('X:/RD/RDGROUP/115. Tongmean/000 Sytem Assets/Bom_Disc/Assets');
 // Ensure the upload directory exists
-const uploadDir = path.join(__dirname, '../Assets/Drawing');
+const uploadDir = path.join(ASSETS_ROOT, 'Drawing');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 // Configure Multer for file storage

@@ -417,6 +417,24 @@ const getMpointlog = async (req, res) => {
         });
     }
 }
+const getPartnomoldThicknessformulationlog = async (req, res) => {
+    const id = req.params.id;
+    try {
+        const Bomlog = await dbconnect.query(`SELECT * FROM update_log WHERE record_id = $1 AND table_name = 'partno_mold_thickness_formulation'`, [id]);
+        return res.status(200).json({
+            success: true,
+            data: Bomlog.rows,
+            msg: `ดึงประวิติการแก้ไขสำเร็จแล้ว ครับ`
+        });
+    } catch (error) {
+        console.log("error", error)
+        return res.status(500).json({
+            success: false,
+            data: error,
+            msg: "มีข้อผิดพลาดเกิดขึ้นระหว่างการบันทึกข้อมูล กรุณาลองอีกครั้ง"
+        });
+    }
+}
 
 module.exports = {
     getBomlog,
@@ -442,7 +460,8 @@ module.exports = {
     getWipprocesslog,
     getD_Pressurelog,
     getMpointlog,
-    getDrawingspecificfilelog
+    getDrawingspecificfilelog,
+    getPartnomoldThicknessformulationlog
 
 
 

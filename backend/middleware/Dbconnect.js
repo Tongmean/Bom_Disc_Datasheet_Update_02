@@ -19,11 +19,13 @@ const dbconnect = new Pool({
   //Vm Database
   user: 'postgres',       // Your PostgreSQL username
   host: '192.168.4.239',            // Database host (e.g., localhost)
-  database: 'Bom-Disc-Datasheet-Update-02',    // Your PostgreSQL database name
+  database: 'Bom',    // Your PostgreSQL database name
+  // database: 'Bom-Disc-Datasheet-Update-02',    // Your PostgreSQL database name
   password: '230604',    // Your PostgreSQL password
   port: 5432, 
 
 });
+
 dbconnect.connect((err, client, release) => {
   if (err) {
     console.error('Error acquiring client', err.stack);

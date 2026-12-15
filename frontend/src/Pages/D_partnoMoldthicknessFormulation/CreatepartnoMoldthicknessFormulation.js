@@ -268,7 +268,6 @@ const CreatepartnoMoldthicknessFormulation = () => {
                                             >
                                                 <InputNumber
                                                     style={{ width: '100%' }}
-                                                    readOnly
                                                     placeholder="Auto"
                                                     precision={1}
                                                 />
@@ -303,7 +302,6 @@ const CreatepartnoMoldthicknessFormulation = () => {
                                             >
                                                 <InputNumber
                                                     style={{ width: '100%' }}
-                                                    readOnly
                                                     placeholder="Auto"
                                                     precision={1}
                                                 />
@@ -341,7 +339,7 @@ const CreatepartnoMoldthicknessFormulation = () => {
                     {/* Action buttons */}
                     <div className="col-12">
                         <Form.Item>
-                            <Button type="default" className="me-2" onClick={() => navigate('/partnoMoldthickness')}>
+                            <Button type="default" className="me-2" onClick={() => navigate('/partnoMoldthicknessFormulation')}>
                                 Back
                             </Button>
                             <Button type="primary" htmlType="submit" disabled={isPending}>

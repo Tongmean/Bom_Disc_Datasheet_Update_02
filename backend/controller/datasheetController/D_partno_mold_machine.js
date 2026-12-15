@@ -104,6 +104,9 @@ const createPartnomoldMachine= async (req, res) => {
 
     }
 }
+
+
+
 module.exports={
     getAllpartno_mold_machine,
     getSelletedpartno_mold_machineandmachinse,

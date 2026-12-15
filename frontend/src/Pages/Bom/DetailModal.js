@@ -18,6 +18,7 @@ const DetailModal = ({ show, onHide, data, historyLog, Tablename }) => {
         // { headerName: 'รหัส Outer', field: 'Outer_Id' , minWidth: 150},
         // console.log("DetailModal data:", data);
     const columnNameLabels = {
+                Production_Code: "Production_Code",
         Code_Fg: "รหัส ERP (Code_Fg)",
         Num: "เบอร์",
         Part_No: "Part No.",

@@ -302,6 +302,8 @@ const Shim = () =>{
                 <button className='btn btn-success btn-sm' style={{ marginBottom: '10px' }} onClick={handleOnClick}>เพิ่มรายการ</button>
                 <ExcelExportButton gridApi={gridApi} columnDefs={columnDefs} sellectrow = {sellectrow} Tablename = "Shim"/>
                 <ClipboardButton gridApi={gridApi} columnDefs={columnDefs} />
+                <button className='btn btn-danger btn-sm' style={{ marginLeft: '10px', marginBottom: '10px' }} onClick={() =>navigate('/updatemultipleshim')}>Update By multiple Excel</button>
+
             </div>
             {loading ? (
                 <div>Loading...</div>

@@ -4,7 +4,8 @@ const path = require('path');
 const fs = require('fs');
 const { logUpdate } = require('../utility/updateLog');
 
-const uploadDir = path.join(__dirname, '../Assets/Material');
+const ASSETS_ROOT = path.resolve('X:/RD/RDGROUP/115. Tongmean/000 Sytem Assets/Bom_Disc/Assets');
+const uploadDir = path.join(ASSETS_ROOT, 'Material');
 fs.mkdirSync(uploadDir, { recursive: true });
 // Configure Multer for file storage
 const storage = multer.diskStorage({
@@ -394,6 +395,62 @@ const postMultipleMaterial = async (req, res) => {
     }
 };
 
+const deleteMultipleMaterial = async (req, res) => {
+    const ids = req.body.map(item => item.id);
+    // console.log(ids);
+    console.log("req.body", req.body)
+
+    // Validate payload
+    if (!Array.isArray(ids)) {
+        return res.status(400).json({
+            msg: 'Invalid input format',
+            success: false
+        });
+    }
+
+    console.log('Received IDs for delete:', ids);
+
+    try {
+        const deletedData = [];
+
+        // Loop delete each id
+        for (const id of ids) {
+            const result = await dbconnect.query(
+                `DELETE FROM "Material"
+                 WHERE id = $1
+                 RETURNING *`,
+                [id]
+            );
+
+            if (result.rows.length > 0) {
+                deletedData.push(result.rows[0]);
+            }
+        }
+
+        // return res.status(200).json({
+        //     msg: `✅ ลบข้อมูล Material สำเร็จ ${deletedData.length} รายการ`,
+        //     success: true,
+        //     deletedCount: deletedData.length,
+        //     data: deletedData
+        // });
+        return res.status(200).json({
+            msg: `ลบข้อมูล Material สำเร็จ ${deletedData.length} รายการ ✅ ลบข้อมูล Material ID : ${ids.join(', ')} สำเร็จ`,
+            success: true,
+            deletedCount: deletedData.length,
+            data: deletedData
+        });
+
+    } catch (err) {
+        console.error('Error deleting Material entries:', err);
+
+        return res.status(500).json({
+            msg: '❌ Server error',
+            success: false,
+            error: err.message
+        });
+    }
+};
+
 module.exports ={
     getMaterials,
     getMaterial,
@@ -401,6 +458,7 @@ module.exports ={
     updateMaterial,
     uploadMaterialMiddleware,
     deleteMaterial,
-    postMultipleMaterial
+    postMultipleMaterial,
+    deleteMultipleMaterial
 
 }

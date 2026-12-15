@@ -7,10 +7,12 @@ import ClipboardButton from '../../Components/ClipboardButton';
 import DetailModal from './DetailModalHome';
 import MultiPdfPrint from './MultiPdfPrint';
 import { SocketContext } from '../../Context/SocketContext';
+import { useNavigate } from 'react-router-dom';
 
 const { Option } = Select;
 
 const Homepage = () => {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [rowData, setRowData] = useState([]);
@@ -32,6 +34,7 @@ const Homepage = () => {
 
 
   const columnDefs = [
+    { headerName: 'Production_Code', field: 'Production_Code' ,pinned: 'left', minWidth: 125, cellStyle: { backgroundColor: "#FFF3CD" }},
     { headerName: 'รหัส ERP (Code_Fg)', field: 'Code_Fg' ,pinned: 'left', minWidth: 125, cellStyle: { backgroundColor: "#FFF3CD" }},
     { headerName: 'No', field: 'id' , checkboxSelection: true, headerCheckboxSelection: true},
     { headerName: 'ชื่อลูกค้า', field: 'Customer_Name' , minWidth: 250 },
@@ -208,7 +211,9 @@ const Homepage = () => {
     { headerName: 'รหัส ERP พาเลท', field: 'Palete_Erp_Id' },
     { headerName: 'ชื่อ ERP พาเลท', field: 'Palete_Erp_Name' },
     { headerName: 'จำนวนพาเลท', field: 'Palete_Num' },
-
+        { headerName: 'รหัส ERP กระดาษ ลูกฟูก', field: 'Corrugate_paper_Erp_Id' },
+        { headerName: 'ชื่อ ERP กระดาษ ลูกฟูก', field: 'Corrugate_paper_Erp_Name' },
+        { headerName: 'จำนวนกระดาษ ลูกฟูก', field: 'Corrugate_paper_Num' },
     { headerName: 'น้ำหนักรวม', field: 'Weight' },
     { headerName: 'Emark Id', field: 'Emark_Id' },
     { headerName: 'รหัส Product spec', field: 'Product_Spec_Id' },
@@ -236,7 +241,17 @@ const Homepage = () => {
                       onClick={() => handleShowDetails(params.data)}
                       style={{ marginRight: '5px' }}
                   >
-                      Detail : {params.data.Check_Status || '-'}
+                      D : {params.data.Check_Status || '-'}
+                </button>
+                <button
+                      class="btn btn-outline-info btn-sm"
+                      onClick={() => {
+                        navigate(`${params.data.id}`)
+
+                      }}
+                      style={{ marginRight: '5px' }}
+                  >
+                      {'PDF'}
                 </button>
               </>
           </div>

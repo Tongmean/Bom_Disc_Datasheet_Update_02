@@ -31,9 +31,10 @@ const createPartnomoldThickness = async (req, res) =>{
                     press_mold: item.press_mold,
                     hotpress_mold: item.hotpress_mold,
                     thickness: item.thickness,
-                    thickness_lining : item.thickness_lining,
+                    thickness_lining : item.thicknesslining,
                     area: item.area
                 };
+                // console.log("partnoMoldThicknessItem",partnoMoldThicknessItem)
                 const result1 = await D_partno_mold_thickness.createPartnomoldThickness(partnoMoldThicknessItem); // fix: use correct method
                 postPartnomoldThickness.push(result1[0]);
             }
@@ -149,6 +150,20 @@ const getSellectedpartno_mold_thickness_area = async (req, res) =>{
     }
 }
 
+
+// const updatePartno_mold_machine = async (req, res) =>{
+//     const payload = req.body;
+//     // const partno_mold_thickness_formulation = payload
+//     const old_value = payload.partno_mold_machine[0].old_value
+//     const new_value = payload.partno_mold_machine[0].new_value
+//     // const { old_value, new_value } = req.body;
+//     // console.log("partno_mold_thickness_formulation", payload.partno_mold_thickness_formulation)
+//     // console.log(" payload[0]", payload.partno_mold_thickness_formulation[0])
+//     const userEmail = req.user.email
+
+// }
+
+
 module.exports={
     createPartnomoldThickness,
     getAllpartnoMoldthickness,
@@ -156,13 +171,3 @@ module.exports={
 }
 
 
-// getAreaandThickness,
-//     getSG,
-//     getPartnoformDrawing,
-//     getPressmoldCode,
-//     getHotpressmoldCode,
-//     getHotpressmachineCode,
-//     getPressmachineCode,
-
-//     getAreadrawing,
-//     getThicknessdrawing

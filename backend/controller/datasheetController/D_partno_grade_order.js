@@ -89,6 +89,7 @@ const createPartnoGradethickness= async (req, res) => {
                     
                 }
                 const result = await D_getPartnogradethickness.createPartnoGradethickness(partnoGradethicknessitem, userEmail)
+                console.log("result",result)
                 postPartnoGradethickness.push(result[0])
             }
 
@@ -206,6 +207,7 @@ const createPartnoGradethickness= async (req, res) => {
 const updatePartnoGradethickness = async (req, res) => {
     const payload = req.body;
     const userEmail = req.user.email;
+    // console.log("payload",payload)
 
     try {
         await dbconnect.query('BEGIN');

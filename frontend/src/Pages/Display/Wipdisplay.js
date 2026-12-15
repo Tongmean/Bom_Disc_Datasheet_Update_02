@@ -25,6 +25,8 @@ const Wipdisplay = () =>{
     const { lastEvent } = useContext(SocketContext);
 
     const columnDefs = [
+            { headerName: 'Production_code', field: 'Production_Code', checkboxSelection: true, headerCheckboxSelection: true , pinned: 'left', cellStyle: { backgroundColor: "#FFF3CD" }},
+
         { headerName: 'รหัส ERP (Code_Fg)', field: 'Code_Fg' , checkboxSelection: true, headerCheckboxSelection: true , pinned: 'left', cellStyle: { backgroundColor: "#FFF3CD" }},
         { headerName: 'เบอร์', field: 'Num' },
         { headerName: 'Part No', field: 'Part_No' },

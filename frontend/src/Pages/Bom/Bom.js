@@ -9,6 +9,7 @@ import {Button, Select , Spin , message, Modal} from 'antd';
 import { SocketContext } from '../../Context/SocketContext';
 import '../../Styles/global.css'
 import { useAuthContext } from '../../Hook/useAuthContext';
+import BulkCheckStatusModal from './BulkCheckStatusModal';
 
 const { Option } = Select;
 
@@ -28,6 +29,7 @@ const Bom = () =>{
     // Receive highlightedId passed from UpdateBom page
     const [highlightedId, setHighlightedId] = useState(location.state?.highlightedId || null);
     const [tempHighlightId, setTempHighlightId] = useState(highlightedId);
+    
     //Filter
     const [filteredData, setFilteredData] = useState([]);
     const [codeFgFilter, setCodeFgFilter] = useState([]);
@@ -36,6 +38,9 @@ const Bom = () =>{
     const [customerNameFilter, setCustomerNameFilter] = useState([]);
     const [saleCodeBomFilter, setSaleCodeBomFilter] = useState([]);
     const [checkStatusfilter, setCheckstatusFilter] = useState([]);
+    const [productionCodeFilter, setProductionCodeFilter] = useState([]); 
+    const [productSpecNoFilter, setProductSpecNoFilter] = useState([]); 
+    
     const [sellectrow, setSelectedRow] = useState(0);
     //Delete
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -46,7 +51,9 @@ const Bom = () =>{
     const columnDefs = [
         { headerName: 'No', field: 'No', checkboxSelection: true, headerCheckboxSelection: true, cellDataType: 'number'
         },
-        { headerName: 'รหัส ERP (Code_Fg)', field: 'Code_Fg' , pinned: 'left' , minWidth: 110, cellStyle: { backgroundColor: "#FFF3CD" }},
+        { headerName: 'Production_Code', field: 'Production_Code' ,pinned: 'left', minWidth: 125, cellStyle: { backgroundColor: "#FFF3CD" }},
+        // 🔴 Removed duplicate highlight from Code_Fg
+        { headerName: 'รหัส ERP (Code_Fg)', field: 'Code_Fg' , pinned: 'left' , minWidth: 110},
         // { headerName: 'เบอร์', field: 'Num' },
         { headerName: 'เบอร์', field: 'Number' },
         { headerName: 'Part No.', field: 'Part_No'},
@@ -189,6 +196,8 @@ const Bom = () =>{
             setCustomerNameFilter(parsed.customerNameFilter || []);
             setSaleCodeBomFilter(parsed.saleCodeBomFilter || []);
             setCheckstatusFilter(parsed.checkStatusfilter || []);
+            setProductionCodeFilter(parsed.productionCodeFilter || []);
+            setProductSpecNoFilter(parsed.productSpecNoFilter || []);
         }
     }, []);
 
@@ -198,6 +207,7 @@ const Bom = () =>{
             const packageData = (await fetchBoms()).data;        
             const mappedData = packageData.map(i => ({
                 No: i.id,
+                Production_Code: i.Production_Code,
                 Code_Fg: i.Code_Fg,
                 Num: i.Num,
                 Number: i.Number,
@@ -268,10 +278,12 @@ const Bom = () =>{
             statusFilter,
             customerNameFilter,
             saleCodeBomFilter,
-            checkStatusfilter
+            checkStatusfilter,
+            productionCodeFilter,
+            productSpecNoFilter
         };
         localStorage.setItem('bomFilters', JSON.stringify(filters));
-    }, [codeFgFilter, partNoFilter, statusFilter, customerNameFilter, saleCodeBomFilter, checkStatusfilter]);
+    }, [codeFgFilter, partNoFilter, statusFilter, customerNameFilter, saleCodeBomFilter, checkStatusfilter, productionCodeFilter, productSpecNoFilter]);
 
     const getRowClass = (params) => {
         if (!tempHighlightId) return '';
@@ -335,6 +347,9 @@ const Bom = () =>{
     const handleOnClickexcel = () => {
         navigate('/createproductregisterbyexcel');
     };
+    const handleOnClickexcelupdate = () => {
+        navigate('/updateproductregister');
+    };
     const handleShowEdit = (data) => {
         navigate(`/productregister/${data.No}`);
     };
@@ -346,12 +361,14 @@ const Bom = () =>{
           (!statusFilter.length || statusFilter.includes(item.Status)) &&
           (!customerNameFilter.length || customerNameFilter.includes(item.Customer_Name)) &&
           (!saleCodeBomFilter.length || saleCodeBomFilter.includes(item.Sale_Code_Bom)) &&
-          (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) 
+          (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) &&
+          (!productionCodeFilter.length || productionCodeFilter.includes(item.Production_Code)) &&
+          (!productSpecNoFilter.length || productSpecNoFilter.includes(item.Product_Spec_No))
         );
         setFilteredData(filtered);
     };
     
-    useEffect(handleFilterChange, [checkStatusfilter, codeFgFilter,  partNoFilter, statusFilter, customerNameFilter, saleCodeBomFilter, rowData]);
+    useEffect(handleFilterChange, [checkStatusfilter, codeFgFilter,  partNoFilter, statusFilter, customerNameFilter, saleCodeBomFilter, productionCodeFilter, productSpecNoFilter, rowData]);
     
     const clearFilters = () => {
         setCodeFgFilter([]);
@@ -360,15 +377,19 @@ const Bom = () =>{
         setCustomerNameFilter([]);
         setSaleCodeBomFilter([]);
         setCheckstatusFilter([]);
+        setProductionCodeFilter([]);
+        setProductSpecNoFilter([]);
         localStorage.removeItem('bomFilters');
     };
+    
     return (
         <>
             <div style={{ marginBottom: '20px', background: '#f7f7f7', padding: '15px', borderRadius: '8px' }}>
                 <h3 style={{ marginBottom: '10px' }}>Filters</h3>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px' }}>
+                {/* 🔴 Applied CSS grid for 4 columns across 2 rows */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
 
-                    <div style={{ flex: '1 1 30%' }}>
+                    <div>
                         <label>Filter by รหัส Status:</label>
                         <Select
                         mode='multiple'
@@ -385,7 +406,9 @@ const Bom = () =>{
                         //    (!statusFilter.length || statusFilter.includes(item.Status)) &&
                            (!customerNameFilter.length || customerNameFilter.includes(item.Customer_Name)) &&
                            (!saleCodeBomFilter.length || saleCodeBomFilter.includes(item.Sale_Code_Bom)) &&
-                           (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) 
+                           (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) &&
+                           (!productionCodeFilter.length || productionCodeFilter.includes(item.Production_Code)) &&
+                           (!productSpecNoFilter.length || productSpecNoFilter.includes(item.Product_Spec_No))
                          )
                             .map((item) => item.Status))].map((Status) => (
                             <Option key={Status} value={Status}>
@@ -395,7 +418,7 @@ const Bom = () =>{
                         </Select>
                     </div>
 
-                    <div style={{ flex: '1 1 30%' }}>
+                    <div>
                         <label>Filter by Part No.:</label>
                         <Select
                         mode='multiple'
@@ -412,7 +435,9 @@ const Bom = () =>{
                            (!statusFilter.length || statusFilter.includes(item.Status)) &&
                            (!customerNameFilter.length || customerNameFilter.includes(item.Customer_Name)) &&
                            (!saleCodeBomFilter.length || saleCodeBomFilter.includes(item.Sale_Code_Bom)) &&
-                           (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) 
+                           (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) &&
+                           (!productionCodeFilter.length || productionCodeFilter.includes(item.Production_Code)) &&
+                           (!productSpecNoFilter.length || productSpecNoFilter.includes(item.Product_Spec_No))
                          )
                             .map((item) => item.Part_No))].map((partNo) => (
                             <Option key={partNo} value={partNo}>
@@ -422,7 +447,7 @@ const Bom = () =>{
                         </Select>
                     </div>
 
-                    <div style={{ flex: '1 1 30%' }}>
+                    <div>
                         <label>Filter by สถานะ.:</label>
                         <Select
                         mode='multiple'
@@ -438,7 +463,9 @@ const Bom = () =>{
                             (!partNoFilter.length || partNoFilter.includes(item.Part_No)) &&
                             (!statusFilter.length || statusFilter.includes(item.Status)) &&
                             (!customerNameFilter.length || customerNameFilter.includes(item.Customer_Name)) &&
-                            (!saleCodeBomFilter.length || saleCodeBomFilter.includes(item.Sale_Code_Bom))
+                            (!saleCodeBomFilter.length || saleCodeBomFilter.includes(item.Sale_Code_Bom)) &&
+                            (!productionCodeFilter.length || productionCodeFilter.includes(item.Production_Code)) &&
+                            (!productSpecNoFilter.length || productSpecNoFilter.includes(item.Product_Spec_No))
                             // (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) 
                             )
                             .map((item) => item.Check_Status))].map((partNo) => (
@@ -449,8 +476,7 @@ const Bom = () =>{
                         </Select>
                     </div>
 
-
-                    <div style={{ flex: '1 1 30%' }}>
+                    <div>
                         <label>Filter by ชื่อลูกค้า:</label>
                         <Select
                         mode='multiple'
@@ -467,7 +493,9 @@ const Bom = () =>{
                            (!statusFilter.length || statusFilter.includes(item.Status)) &&
                         //    (!customerNameFilter.length || customerNameFilter.includes(item.Customer_Name)) &&
                            (!saleCodeBomFilter.length || saleCodeBomFilter.includes(item.Sale_Code_Bom)) &&
-                           (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) 
+                           (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) &&
+                           (!productionCodeFilter.length || productionCodeFilter.includes(item.Production_Code)) &&
+                           (!productSpecNoFilter.length || productSpecNoFilter.includes(item.Product_Spec_No))
                            )
                             .map((item) => item.Customer_Name))].map((Customer_Name) => (
                             <Option key={Customer_Name} value={Customer_Name}>
@@ -477,7 +505,7 @@ const Bom = () =>{
                         </Select>
                     </div>
 
-                    <div style={{ flex: '1 1 30%' }}>
+                    <div>
                         <label>Filter by Code การขาย:</label>
                         <Select
                         mode='multiple'
@@ -494,7 +522,9 @@ const Bom = () =>{
                             (!statusFilter.length || statusFilter.includes(item.Status)) &&
                             (!customerNameFilter.length || customerNameFilter.includes(item.Customer_Name)) &&
                             // (!saleCodeBomFilter.length || saleCodeBomFilter.includes(item.Sale_Code_Bom)) &&
-                            (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) 
+                            (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) &&
+                            (!productionCodeFilter.length || productionCodeFilter.includes(item.Production_Code)) &&
+                            (!productSpecNoFilter.length || productSpecNoFilter.includes(item.Product_Spec_No))
                             )
                             .map((item) => item.Sale_Code_Bom))].map((Sale_Code_Bom) => (
                             <Option key={Sale_Code_Bom} value={Sale_Code_Bom}>
@@ -504,7 +534,7 @@ const Bom = () =>{
                         </Select>
                     </div>
 
-                    <div style={{ flex: '1 1 30%' }}>
+                    <div>
                         <label>Filter by Code_Fg (ERP):</label>
                         <Select
                         showSearch
@@ -521,7 +551,9 @@ const Bom = () =>{
                                (!statusFilter.length || statusFilter.includes(item.Status)) &&
                                (!customerNameFilter.length || customerNameFilter.includes(item.Customer_Name)) &&
                                (!saleCodeBomFilter.length || saleCodeBomFilter.includes(item.Sale_Code_Bom)) &&
-                               (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) 
+                               (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) &&
+                               (!productionCodeFilter.length || productionCodeFilter.includes(item.Production_Code)) &&
+                               (!productSpecNoFilter.length || productSpecNoFilter.includes(item.Product_Spec_No))
                                )
                             .map((item) => item.Code_Fg))].map((code) => (
                             <Option key={code} value={code}>
@@ -530,6 +562,65 @@ const Bom = () =>{
                         ))}
                         </Select>
                     </div>
+
+                    <div>
+                        <label>Filter by Production Code:</label>
+                        <Select
+                        showSearch
+                        mode='multiple'
+                        placeholder="Select Production Code"
+                        style={{ width: '100%' }}
+                        value={productionCodeFilter}
+                        onChange={(value) => setProductionCodeFilter(value)}
+                        >
+                        {[...new Set(
+                               rowData.filter((item) =>
+                               (!codeFgFilter.length || codeFgFilter.includes(item.Code_Fg)) &&
+                               (!partNoFilter.length || partNoFilter.includes(item.Part_No)) &&
+                               (!statusFilter.length || statusFilter.includes(item.Status)) &&
+                               (!customerNameFilter.length || customerNameFilter.includes(item.Customer_Name)) &&
+                               (!saleCodeBomFilter.length || saleCodeBomFilter.includes(item.Sale_Code_Bom)) &&
+                               (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) &&
+                            //    (!productionCodeFilter.length || productionCodeFilter.includes(item.Production_Code)) &&
+                               (!productSpecNoFilter.length || productSpecNoFilter.includes(item.Product_Spec_No))
+                               )
+                            .map((item) => item.Production_Code))].map((prodCode) => (
+                            <Option key={prodCode} value={prodCode}>
+                                {prodCode}
+                            </Option>
+                        ))}
+                        </Select>
+                    </div>
+
+                    <div>
+                        <label>Filter by Product Spec No.:</label>
+                        <Select
+                        showSearch
+                        mode='multiple'
+                        placeholder="Select Product Spec No"
+                        style={{ width: '100%' }}
+                        value={productSpecNoFilter}
+                        onChange={(value) => setProductSpecNoFilter(value)}
+                        >
+                        {[...new Set(
+                               rowData.filter((item) =>
+                               (!codeFgFilter.length || codeFgFilter.includes(item.Code_Fg)) &&
+                               (!partNoFilter.length || partNoFilter.includes(item.Part_No)) &&
+                               (!statusFilter.length || statusFilter.includes(item.Status)) &&
+                               (!customerNameFilter.length || customerNameFilter.includes(item.Customer_Name)) &&
+                               (!saleCodeBomFilter.length || saleCodeBomFilter.includes(item.Sale_Code_Bom)) &&
+                               (!checkStatusfilter.length || checkStatusfilter.includes(item.Check_Status)) &&
+                               (!productionCodeFilter.length || productionCodeFilter.includes(item.Production_Code)) 
+                            //    (!productSpecNoFilter.length || productSpecNoFilter.includes(item.Product_Spec_No))
+                               )
+                            .map((item) => item.Product_Spec_No))].map((specNo) => (
+                            <Option key={specNo} value={specNo}>
+                                {specNo}
+                            </Option>
+                        ))}
+                        </Select>
+                    </div>
+
                 </div>
 
                 
@@ -539,9 +630,14 @@ const Bom = () =>{
             </div>
             <div>
                 <button className='btn btn-success btn-sm' style={{ marginBottom: '10px' }} onClick={handleOnClick}>เพิ่มรายการ</button>
+                <button className='btn btn-info btn-sm' style={{ marginBottom: '10px', marginLeft: '10px' }} onClick={()=> navigate('/createproductregisterv2')}>เพิ่มรายการ V-2</button>
                 <button className='btn btn-warning btn-sm' style={{ marginBottom: '10px' ,marginLeft: '10px'}} onClick={handleOnClickexcel}>เพิ่มรายการโดยไฟล์ Excel</button>
                 <ExcelExportButton gridApi={gridApi} columnDefs={columnDefs} sellectrow = {sellectrow} Tablename = "Product-Register"/>
                 <ClipboardButton gridApi={gridApi} columnDefs={columnDefs} />
+                <button className='btn btn-info btn-sm' style={{ marginBottom: '10px' , marginLeft: '10px'}} onClick={handleOnClickexcelupdate}>อัพเดทรายการโดยไฟล์ Excel</button>
+                {/* <button className='btn btn-info btn-sm' style={{ marginBottom: '10px' , marginLeft: '10px'}} onClick={handleOnClickexcelupdate}>อัพเดทรายการโดยไฟล์ Excel</button> */}
+                <BulkCheckStatusModal gridApi={gridApi} onSuccess={load} />
+
             </div>
             {loading ? (
                 <div className="d-flex justify-content-center align-items-center" style={{ height: '100vh' }}>

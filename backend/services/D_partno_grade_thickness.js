@@ -38,6 +38,7 @@ const getPartnogradeThickness = async () =>{
                     NULLIF(NULLIF(TRIM(f.weight_u::TEXT), ''), '0')
                 ), '')
             END) AS "weight D-2",
+            MAX(CASE WHEN o.piece_order = 'D-2' THEN o.quantity END) AS "quantity D-2",
 
             -- D-3
             MAX(CASE WHEN o.piece_order = 'D-3' THEN f.partno_mold_thickness_fomulation END) AS "partno_mold_thickness_fomulation D-3",
@@ -54,7 +55,7 @@ const getPartnogradeThickness = async () =>{
                     NULLIF(NULLIF(TRIM(f.weight_u::TEXT), ''), '0')
                 ), '')
             END) AS "weight D-3",
-
+            MAX(CASE WHEN o.piece_order = 'D-3' THEN o.quantity END) AS "quantity D-3",
             -- D-4
             MAX(CASE WHEN o.piece_order = 'D-4' THEN f.partno_mold_thickness_fomulation END) AS "partno_mold_thickness_fomulation D-4",
             MAX(CASE WHEN o.piece_order = 'D-4' THEN f.formulation END) AS "formulation D-4",
@@ -69,8 +70,8 @@ const getPartnogradeThickness = async () =>{
                     NULLIF(NULLIF(TRIM(f.weight_f::TEXT), ''), '0'),
                     NULLIF(NULLIF(TRIM(f.weight_u::TEXT), ''), '0')
                 ), '')
-            END) AS "weight D-4"
-
+            END) AS "weight D-4",
+        MAX(CASE WHEN o.piece_order = 'D-4' THEN o.quantity END) AS "quantity D-4"
         FROM public.datasheet_partno_grade_thickness_order o
 
         LEFT JOIN datasheet_partno_mold_thickness_fomulation f
@@ -79,14 +80,15 @@ const getPartnogradeThickness = async () =>{
         LEFT JOIN datasheet_partno_mold_thickness m
             ON f.partno_mold_thickness = m.partno_mold_thickness
 
-        WHERE f.partno_mold_thickness_fomulation IS NOT NULL
         GROUP BY 
             m.partno,
-            m.area,
             m.thickness,
             f.formulation
-        ORDER BY m.partno ASC;
+        ORDER BY MAX(o.created_at) DESC;
     `
+    // WHERE f.partno_mold_thickness_fomulation IS NOT NULL
+                // m.area,
+
     // const values = [payload.partno,payload.press_mold, payload.hotpress_mold]
     const result = await dbconnect.query(mysql);
     return result.rows

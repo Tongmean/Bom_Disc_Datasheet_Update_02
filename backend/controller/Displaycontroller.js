@@ -1,87 +1,15 @@
 const dbconnect = require('../middleware/Dbconnect');
 
+const bomReportServie = require('../services/BOMReportservice')
 
 const Homedisplay = async (req, res) => {
-    // const sqlCommandv0 = `
-    //     SELECT DISTINCT 
-    //         "bom"."id",
-    //         "bom"."Drawing_No",
-    //         "bom"."Code_Fg", "bom"."Customer_Name", "bom"."Sale_Code_Bom", "bom"."Part_No", "bom"."Num" AS "Num1", "bom"."Pcs_Per_Set", "bom"."Status","bom"."Shim_No",
-    //         "bom"."Weight","bom"."Emark_Id","bom"."CreateAt","bom"."CreateBy", "bom"."Check_Status", "bom"."Remark", "bom"."Check_By", "bom"."Check_At",
-    //         "Data_Sheet_Weight"."Formulation", "Data_Sheet_Weight"."Weight_F", "Data_Sheet_Weight"."Weight_U", "Data_Sheet_Weight"."Chem_Grade_U", "Data_Sheet_Weight"."Chem_Grade",
-    //         "Drawing"."Erp_Id_BP1", "Drawing"."Name_BP1", "Drawing"."Id_BP1", "Drawing"."Quantity_BP1",
-    //         "Drawing"."Erp_Id_BP2", "Drawing"."Name_BP2", "Drawing"."Id_BP2", "Drawing"."Quantity_BP2",
-    //         "Drawing"."Erp_Id_BP3", "Drawing"."Name_BP3", "Drawing"."Id_BP3", "Drawing"."Quantity_BP3",
-    //         "Drawing"."Erp_Id_BP4", "Drawing"."Name_BP4", "Drawing"."Id_BP4", "Drawing"."Quantity_BP4",
-    //         "Drawing"."Erp_Id_BP4", "Drawing"."Name_BP4", "Drawing"."Id_BP4", "Drawing"."Quantity_BP4",
-    //         "Drawing"."Erp_Id_WD1", "Drawing"."Name_WD1", "Drawing"."Id_WD1", "Drawing"."Quantity_WD1",
-    //         "Drawing"."Erp_Id_WD2", "Drawing"."Name_WD2", "Drawing"."Id_WD2", "Drawing"."Quantity_WD2",
-    //         "Drawing"."Erp_Id_WD3", "Drawing"."Name_WD3", "Drawing"."Id_WD3", "Drawing"."Quantity_WD3",
-    //         "Drawing"."Part_No" AS "Num",
-    //         "bom"."Shim_Attach", "Product_Spec"."Product_Spec_Id",
-    //         "Shim"."Erp_Id_SP1", "Shim"."Name_SP1", "Shim"."Id_SP1", "Shim"."Quantity_SP1",
-    //         "Shim"."Erp_Id_SP2", "Shim"."Name_SP2", "Shim"."Id_SP2", "Shim"."Quantity_SP2",
-    //         "Shim"."Erp_Id_SP3", "Shim"."Name_SP3", "Shim"."Id_SP3", "Shim"."Quantity_SP3",
-    //         "Product_Spec"."Slot", "Product_Spec"."Chamfer", "Product_Spec"."Color", "Product_Spec"."Coating", "Product_Spec"."Scoarching",
-    //         "Product_Spec"."Attach_Paper_Erp_Id_1", "Product_Spec"."Name_Attach_Paper_1", "Product_Spec"."Num_Attach_1",
-    //         "Product_Spec"."Attach_Paper_Erp_Id_2", "Product_Spec"."Name_Attach_Paper_2", "Product_Spec"."Num_Attach_2",
-    //         "Product_Spec"."Attach_Paper_Erp_Id_3", "Product_Spec"."Name_Attach_Paper_3", "Product_Spec"."Num_Attach_3",
-    //         "Product_Spec"."Attach_Paper_Erp_Id_4", "Product_Spec"."Name_Attach_Paper_4", "Product_Spec"."Num_Attach_4",
-    //         "Product_Spec"."Additional_Tool_Erp_Id_1" AS "Additional_Tool_Erp_Id_1_product_Spec", "Product_Spec"."Name_Erp_Additional_Tool_1" AS "Name_Erp_Additional_Tool_1_product_Spec", "Product_Spec"."Num_Additional_Tool_1",
-    //         "Product_Spec"."Additional_Tool_Erp_Id_2" AS "Additional_Tool_Erp_Id_2_product_Spec","Product_Spec"."Name_Erp_Additional_Tool_2" AS "Name_Erp_Additional_Tool_2_product_Spec", "Product_Spec"."Num_Additional_Tool_2",
-    //         "Product_Spec"."Additional_Tool_Erp_Id_3", "Product_Spec"."Name_Erp_Additional_Tool_3", "Product_Spec"."Num_Additional_Tool_3",
-    //         "Product_Spec"."Sticker_Erp_Id_1", "Product_Spec"."Sticker_Name_1", "Product_Spec"."Num_Sticker_1",
-    //         "Product_Spec"."Sticker_Erp_Id_2", "Product_Spec"."Sticker_Name_2", "Product_Spec"."Num_Sticker_2",
-    //         "Product_Spec"."Sticker_Erp_Id_3", "Product_Spec"."Sticker_Name_3", "Product_Spec"."Num_Sticker_3",
-    //         "Additional_Package"."Additional_Tool_Erp_Id_1", "Additional_Package"."Name_Additional_Tool_1","Additional_Package"."Quantity_Additional_Tool_1",
-    //         "Additional_Package"."Additional_Tool_Erp_Id_2", "Additional_Package"."Name_Additional_Tool_2","Additional_Package"."Quantity_Additional_Tool_2",
-    //         "Package"."Rm_Pk_Id", "Package"."Erp_Id", "Package"."Name_Erp", "Package"."Erp_Id",
-    //         "bom"."Quantity_Display_Box", "bom"."Outer_Package",
-    //         "Outer"."Num_Outer", "Outer"."Outer_Id", "Outer"."Name_Erp_Outer","Outer"."Erp_Id_Outer",
-    //         "Outer"."Set_Per_Outer", "Outer"."Outer_Per_pallet", "Outer"."Set_Per_Pallet",
-    //         "Outer"."Corner_Paper_Erp_Id_1", "Outer"."Corner_Paper_Erp_Name_1", "Outer"."Corner_Num_1",
-	// 		"Outer"."Corner_Paper_Erp_Id_2", "Outer"."Corner_Paper_Erp_Name_2", "Outer"."Corner_Num_2",
-    //         "Outer"."Plywood_Erp_Id", "Outer"."Plywood_Erp_Name", "Outer"."Plywood_Num",
-    //         "Outer"."Palete_Erp_Id", "Outer"."Palete_Erp_Name", "Outer"."Palete_Num",
-	// 		"Shim"."Compact_No_Modify","Data_Sheet_Weight"."Data_Sheet_No"
-            
-    //     FROM 
-    //         "bom"
-    //     LEFT JOIN 
-    //         "Package" 
-    //     ON 
-    //         "bom"."Display_Box_Id" = "Package"."Rm_Pk_Id"
-    //     LEFT JOIN 
-    //         "Outer" 
-    //     ON 
-    //         "Outer"."Outer_Id" = "bom"."Outer_Id"
-    //     LEFT JOIN 
-    //         "Data_Sheet_Weight" 
-    //     ON 
-    //         "Data_Sheet_Weight"."Data_Sheet_No" = "bom"."Data_Sheet_No"
-    //     LEFT JOIN 
-    //         "Product_Spec" 
-    //     ON 
-    //         "Product_Spec"."Product_Spec_Id" = "bom"."Product_Spec_No"
-    //     LEFT JOIN 
-    //         "Additional_Package" 
-    //     ON 
-    //         "Additional_Package"."Additional_Package_Id" = "bom"."Additional_Package_Id"
-    //     LEFT JOIN 
-    //         "Shim" 
-    //     ON 
-    //         "Shim"."Compact_No_Modify" = "bom"."Shim_No"
-    //     LEFT JOIN
-    //         "Drawing" 
-    //     ON 
-    //         "bom"."Drawing_No" = "Drawing"."Compact_No_Modify_Drawing"
-    //     ORDER BY "bom"."id" DESC
-    
-    // `
+   
     const sqlCommand = `
         SELECT DISTINCT 
             "bom"."id",
             "bom"."Drawing_No",
+            "bom"."Production_Code",
+
             "bom"."Code_Fg", "bom"."Customer_Name", "bom"."Sale_Code_Bom", "bom"."Part_No", "bom"."Num" AS "Num1", "bom"."Pcs_Per_Set", "bom"."Status","bom"."Shim_No",
             "bom"."Weight","bom"."Emark_Id","bom"."CreateAt","bom"."CreateBy", "bom"."Check_Status", "bom"."Remark", "bom"."Check_By", "bom"."Check_At",
             "Drawing"."Erp_Id_BP1", "Drawing"."Name_BP1", "Drawing"."Id_BP1", "Drawing"."Quantity_BP1",
@@ -118,6 +46,7 @@ const Homedisplay = async (req, res) => {
             "Outer"."Corner_Paper_Erp_Id_2", "Outer"."Corner_Paper_Erp_Name_2", "Outer"."Corner_Num_2",
             "Outer"."Plywood_Erp_Id", "Outer"."Plywood_Erp_Name", "Outer"."Plywood_Num",
             "Outer"."Palete_Erp_Id", "Outer"."Palete_Erp_Name", "Outer"."Palete_Num",
+            "Outer"."Corrugate_paper_Erp_Id", "Outer"."Corrugate_paper_Erp_Name", "Outer"."Corrugate_paper_Num",
             "Shim"."Compact_No_Modify",
             "bom"."Data_Sheet_No",
 
@@ -201,7 +130,6 @@ const Homedisplay = async (req, res) => {
 
                 GROUP BY 
                     m.partno,
-                    m.area,
                     m.thickness,
                     f.formulation
             ) pd
@@ -212,62 +140,154 @@ const Homedisplay = async (req, res) => {
                 "bom"."id" DESC;
     
     `
+    // try {
+    //     dbconnect.query(sqlCommand, (err, result) => {
+    //         function mergeAndSumBP(item) {
+    //             // Collect all BP entries (1 to 4)
+    //             const bpList = [];
+    //             for (let i = 1; i <= 4; i++) {
+    //                 const erpId = item[`Erp_Id_BP${i}`];
+    //                 const name = item[`Name_BP${i}`];
+    //                 const id = item[`Id_BP${i}`];
+    //                 const quantityStr = item[`Quantity_BP${i}`];
+            
+    //                 // Only consider valid entries (not "-" and not empty)
+    //                 if (erpId && erpId !== "-" && erpId.trim() !== "" &&
+    //                     name && name !== "-" && name.trim() !== "") {
+    //                     const quantity = parseFloat(quantityStr);
+    //                     bpList.push({
+    //                         erpId,
+    //                         name,
+    //                         id: id || "-", // fallback if missing
+    //                         quantity: isNaN(quantity) ? 0 : quantity,
+    //                     });
+    //                 }
+    //             }
+            
+    //             // Group by erpId + name and sum quantities
+    //             const grouped = {};
+    //             bpList.forEach(({ erpId, name, id, quantity }) => {
+    //                 const key = `${erpId}||${name}`;
+    //                 if (!grouped[key]) {
+    //                     grouped[key] = { erpId, name, id, quantity: 0 };
+    //                 }
+    //                 grouped[key].quantity += quantity;
+    //             });
+            
+    //             // Get array of grouped items
+    //             const groupedArr = Object.values(grouped);
+            
+    //             // Fill back the results to BP1-BP4 fields, fill remaining with "-"
+    //             for (let i = 1; i <= 4; i++) {
+    //                 if (groupedArr[i - 1]) {
+    //                     item[`Erp_Id_BP${i}`] = groupedArr[i - 1].erpId;
+    //                     item[`Name_BP${i}`] = groupedArr[i - 1].name;
+    //                     item[`Id_BP${i}`] = groupedArr[i - 1].id;
+    //                     item[`Quantity_BP${i}`] = groupedArr[i - 1].quantity.toString();
+    //                 } else {
+    //                     item[`Erp_Id_BP${i}`] = "-";
+    //                     item[`Name_BP${i}`] = "-";
+    //                     item[`Id_BP${i}`] = "-";
+    //                     item[`Quantity_BP${i}`] = "-";
+    //                 }
+    //             }
+            
+    //             return item;
+    //         }
+
+
+    //         function mergeAndSumBP(item) {
+    //             const bpList = [];
+            
+    //             for (let i = 1; i <= 4; i++) {
+    //                 const erpId = item[`Erp_Id_BP${i}`];
+    //                 const name = item[`Name_BP${i}`];
+    //                 const id = item[`Id_BP${i}`];
+    //                 const quantityStr = item[`Quantity_BP${i}`];
+            
+    //                 const quantity = parseFloat(quantityStr);
+    //                 const isValidErpName = (
+    //                     erpId && erpId.trim() !== "-" && erpId.trim() !== "" &&
+    //                     name && name.trim() !== "-" && name.trim() !== ""
+    //                 );
+            
+    //                 // Add item if any value is relevant (especially ID)
+    //                 if (isValidErpName || (id && id.trim() !== "-" && id.trim() !== "")) {
+    //                     bpList.push({
+    //                         erpId: isValidErpName ? erpId : "-",
+    //                         name: isValidErpName ? name : "-",
+    //                         id: id || "-",
+    //                         quantity: isNaN(quantity) ? 0 : quantity,
+    //                     });
+    //                 }
+    //             }
+            
+    //             // Group by erpId + name + id
+    //             const grouped = {};
+    //             bpList.forEach(({ erpId, name, id, quantity }) => {
+    //                 const key = `${erpId}||${name}||${id}`;
+    //                 if (!grouped[key]) {
+    //                     grouped[key] = { erpId, name, id, quantity: 0 };
+    //                 }
+    //                 grouped[key].quantity += quantity;
+    //             });
+            
+    //             const groupedArr = Object.values(grouped);
+            
+    //             for (let i = 1; i <= 4; i++) {
+    //                 if (groupedArr[i - 1]) {
+    //                     item[`Erp_Id_BP${i}`] = groupedArr[i - 1].erpId;
+    //                     item[`Name_BP${i}`] = groupedArr[i - 1].name;
+    //                     item[`Id_BP${i}`] = groupedArr[i - 1].id;
+    //                     item[`Quantity_BP${i}`] = groupedArr[i - 1].quantity.toString();
+    //                 } else {
+    //                     item[`Erp_Id_BP${i}`] = "-";
+    //                     item[`Name_BP${i}`] = "-";
+    //                     item[`Id_BP${i}`] = "-";
+    //                     item[`Quantity_BP${i}`] = "-";
+    //                 }
+    //             }
+            
+    //             return item;
+    //         }
+    //         const maptrim = (result.rows.map(mergeAndSumBP)).map(i=>({
+    //             Product_Code: i.Product_Code.trim(),
+    //         }))
+    //         if (err) {
+    //             res.status(500).json({
+    //                 success: false,
+    //                 msg: "ดึงข้อมูลไม่สำเร็จ",
+    //                 data: err // 'result' would be undefined in case of error
+    //             });
+    //         } else {
+    //             res.status(200).json({
+    //                 success: true,
+    //                 msg: "ดึงข้อมูลทั้งหมดได้สำเร็จ",
+    //                 data: result.rows.map(mergeAndSumBP) // PostgreSQL returns data in 'rows'
+    //                 // data: result.rows // PostgreSQL returns data in 'rows'
+    //             });
+    //         }
+    //     });
+    // } catch (error) {
+    //     console.error(error);
+    //     res.status(500).json({
+    //         success: false,
+    //         msg: "มีปัญาเกิดขึ้นระว่างการดึงข้อมูล",
+    //         data: error
+    //     });
+    // }
     try {
         dbconnect.query(sqlCommand, (err, result) => {
-            function mergeAndSumBP(item) {
-                // Collect all BP entries (1 to 4)
-                const bpList = [];
-                for (let i = 1; i <= 4; i++) {
-                    const erpId = item[`Erp_Id_BP${i}`];
-                    const name = item[`Name_BP${i}`];
-                    const id = item[`Id_BP${i}`];
-                    const quantityStr = item[`Quantity_BP${i}`];
-            
-                    // Only consider valid entries (not "-" and not empty)
-                    if (erpId && erpId !== "-" && erpId.trim() !== "" &&
-                        name && name !== "-" && name.trim() !== "") {
-                        const quantity = parseFloat(quantityStr);
-                        bpList.push({
-                            erpId,
-                            name,
-                            id: id || "-", // fallback if missing
-                            quantity: isNaN(quantity) ? 0 : quantity,
-                        });
-                    }
-                }
-            
-                // Group by erpId + name and sum quantities
-                const grouped = {};
-                bpList.forEach(({ erpId, name, id, quantity }) => {
-                    const key = `${erpId}||${name}`;
-                    if (!grouped[key]) {
-                        grouped[key] = { erpId, name, id, quantity: 0 };
-                    }
-                    grouped[key].quantity += quantity;
+            // 1. Check for errors FIRST before touching result.rows
+            if (err) {
+                return res.status(500).json({
+                    success: false,
+                    msg: "ดึงข้อมูลไม่สำเร็จ",
+                    data: err
                 });
-            
-                // Get array of grouped items
-                const groupedArr = Object.values(grouped);
-            
-                // Fill back the results to BP1-BP4 fields, fill remaining with "-"
-                for (let i = 1; i <= 4; i++) {
-                    if (groupedArr[i - 1]) {
-                        item[`Erp_Id_BP${i}`] = groupedArr[i - 1].erpId;
-                        item[`Name_BP${i}`] = groupedArr[i - 1].name;
-                        item[`Id_BP${i}`] = groupedArr[i - 1].id;
-                        item[`Quantity_BP${i}`] = groupedArr[i - 1].quantity.toString();
-                    } else {
-                        item[`Erp_Id_BP${i}`] = "-";
-                        item[`Name_BP${i}`] = "-";
-                        item[`Id_BP${i}`] = "-";
-                        item[`Quantity_BP${i}`] = "-";
-                    }
-                }
-            
-                return item;
             }
 
-
+            // 2. Define the merge function (removed the duplicate)
             function mergeAndSumBP(item) {
                 const bpList = [];
             
@@ -322,75 +342,53 @@ const Homedisplay = async (req, res) => {
             
                 return item;
             }
-            
-            if (err) {
-                res.status(500).json({
-                    success: false,
-                    msg: "ดึงข้อมูลไม่สำเร็จ",
-                    data: err // 'result' would be undefined in case of error
+
+            // 3. Process the data: Map BP sums, then dynamically trim all string values
+            const processedData = result.rows
+                .map(mergeAndSumBP)
+                .map(item => {
+                    // Create a new object to hold the trimmed values
+                    const trimmedItem = {};
+                    
+                    // Loop through all keys in the current row
+                    for (const key in item) {
+                        // If the value is a string, trim it. Otherwise, keep it as is.
+                        if (typeof item[key] === 'string') {
+                            trimmedItem[key] = item[key].trim();
+                        } else {
+                            trimmedItem[key] = item[key];
+                        }
+                    }
+                    return trimmedItem;
                 });
-            } else {
-                res.status(200).json({
-                    success: true,
-                    msg: "ดึงข้อมูลทั้งหมดได้สำเร็จ",
-                    data: result.rows.map(mergeAndSumBP) // PostgreSQL returns data in 'rows'
-                    // data: result.rows // PostgreSQL returns data in 'rows'
-                });
-            }
+
+            // 4. Send successful response
+            res.status(200).json({
+                success: true,
+                msg: "ดึงข้อมูลทั้งหมดได้สำเร็จ",
+                data: processedData 
+            });
         });
     } catch (error) {
         console.error(error);
         res.status(500).json({
             success: false,
-            msg: "มีปัญาเกิดขึ้นระว่างการดึงข้อมูล",
+            msg: "มีปัญหาเกิดขึ้นระหว่างการดึงข้อมูล",
             data: error
         });
     }
+
 };
 
 
 const Wipdisplay = async (req, res) => {
-    // const sqlCommandv0 = 
-    // `
-    //     SELECT DISTINCT 
-    //         "bom"."id",
-    //         "bom"."Code_Fg", "bom"."Num","bom"."Part_No",
-    //         "Data_Sheet_Weight"."Formulation", "Data_Sheet_Weight"."Chem_Grade",
-    //         "Drawing"."Id_BP1", "Drawing"."Quantity_BP1", "Drawing"."Thickness_Pad1",
-    //         "Drawing"."Id_BP2", "Drawing"."Quantity_BP2", "Drawing"."Thickness_Pad2",
-    //         "Drawing"."Id_BP3", "Drawing"."Quantity_BP3", "Drawing"."Thickness_Pad3",
-    //         "Drawing"."Id_BP4", "Drawing"."Quantity_BP4", "Drawing"."Thickness_Pad4",
-    //         "Product_Spec"."Slot", "Product_Spec"."Chamfer", "Product_Spec"."Color_Id", 
-    //         "Product_Spec"."Coating", "Product_Spec"."Scoarching", "Product_Spec"."Scoarching_Coating_Id",
-    //         "Shim"."Compact_No_Modify",
-    //         "Drawing"."Id_WD1",
-    //         "Drawing"."Id_WD2",
-    //         "Drawing"."Id_WD3"
-    //     FROM 
-    //         "bom"
-    //     LEFT JOIN 
-    //         "Data_Sheet_Weight" 
-    //     ON 
-    //         "Data_Sheet_Weight"."Data_Sheet_No" = "bom"."Data_Sheet_No"
-    //     LEFT JOIN 
-    //         "Product_Spec" 
-    //     ON 
-    //         "Product_Spec"."Product_Spec_Id" = "bom"."Product_Spec_No"
-    //     LEFT JOIN
-    //         "Drawing" 
-    //     ON 
-    //         "bom"."Drawing_No" = "Drawing"."Compact_No_Modify_Drawing"
-    //     LEFT JOIN
-    //         "Shim" 
-    //     ON 
-    //         "bom"."Shim_No" = "Shim"."Compact_No_Modify"
-    //     ORDER BY "bom"."id" DESC
-    // `
+  
     const sqlCommand = 
     `
         SELECT DISTINCT 
             "bom"."id",
             "bom"."Code_Fg", 
+            "bom"."Production_Code",
             "bom"."Num",
             "bom"."Part_No",
 
@@ -485,6 +483,7 @@ const Wipdisplay = async (req, res) => {
                 }, {});
         
                 return {
+                    Production_Code:item.Production_Code,
                     Code_Fg: item.Code_Fg,
                     Num: item.Num,
                     Part_No: item.Part_No,
@@ -520,6 +519,7 @@ const Wiptostoredisplay = async (req, res) => {
     `
         SELECT DISTINCT 
             "bom"."id",
+            "bom"."Production_Code",
             "bom"."Code_Fg", 
             "bom"."Num",
             "bom"."Part_No",
@@ -617,6 +617,7 @@ const Wiptostoredisplay = async (req, res) => {
                 }
         
                 return {
+                    Production_Code:item.Production_Code,
                     Code_Fg: item.Code_Fg,
                     Num: item.Num,
                     Part_No: item.Part_No,
@@ -648,6 +649,7 @@ const Qcdisplay = async (req, res) => {
     const sqlCommand = 
     `
         SELECT DISTINCT
+            "bom"."Production_Code",
             "bom"."id","Drawing"."Part_No" AS "Compact_No", "bom"."Status","bom"."Num",
             "bom"."Code_Fg", "bom"."Part_No", "bom"."Drawing_No", "bom"."Product_Spec_No", "bom"."Sale_Code_Bom", "bom"."Kit_Id", "bom"."Shim_Attach", "bom"."Shim_No",
             "bom"."Display_Box_Id", "bom"."Pcs_Per_Set", "bom"."Outer_Package",
@@ -717,6 +719,7 @@ const Saledisplay = async (req, res) => {
     const sqlCommand = 
     `
     SELECT DISTINCT
+        "bom"."Production_Code",
         "bom"."id", "bom"."Customer_Name",
   	   "bom"."Code_Fg", "bom"."Part_No", "bom"."Drawing_No", "bom"."Product_Spec_No", "bom"."Num", "bom"."Status","bom"."Shim_No",
 	   "bom"."Sale_Code_Bom", "bom"."Shim_Attach", "bom"."Data_Sheet_No", "bom"."Display_Box_Id", "bom"."Pcs_Per_Set", "bom"."Outer_Package", "bom"."Outer_Id",
@@ -777,6 +780,7 @@ const componentdisplay = async (req, res) => {
     const sqlCommand = 
     `
         SELECT 
+            "bom"."Production_Code",
             "bom"."id","bom"."Code_Fg", "bom"."Part_No", "bom"."Drawing_No", "bom"."Product_Spec_No", "bom"."Num", "bom"."Sale_Code_Bom", "bom"."Customer_Name","bom"."Weight","bom"."Emark_Id",
             "drawingfile"."unqiuename" AS "drawingfile", 
             "productspecfile"."unqiuename" AS "productspecfile",
@@ -1380,6 +1384,110 @@ const datasheetdisplaybypartno = async (req, res) => {
     }
 };
 
+const SD_Packagingdisplay = async (req, res) => {
+    const sqlCommand = 
+    `
+        SELECT DISTINCT
+            "Drawing"."Part_No", bom."Customer_Name", bom."Product_Spec_No",
+            SPLIT_PART(bom."Display_Box_Id", '-', 1) AS "BOX_Code",
+            SPLIT_PART(bom."Display_Box_Id", '-', 2) AS "BOX_Size",
+            "Outer"."Num_Outer", "Outer"."Set_Per_Outer", "Outer"."Outer_Per_pallet" AS "Outer_Per_Pallet", 
+            "Outer"."Set_Per_Pallet"
+
+            
+        FROM public.bom
+        LEFT JOIN "Drawing"
+            ON "Drawing"."Compact_No_Modify_Drawing" = bom."Drawing_No"
+        LEFT JOIN "Outer"
+            ON bom."Outer_Id" = "Outer"."Outer_Id"
+        WHERE "Drawing"."Part_No" IS NOT NULL
+        AND bom."Display_Box_Id" IS NOT NULL
+        ORDER BY "Drawing"."Part_No" ASC 
+    `
+    try {
+        dbconnect.query(sqlCommand, (err, result) => {
+            if (err) {
+                res.status(500).json({
+                    success: false,
+                    msg: "ดึงข้อมูลไม่สำเร็จ",
+                    data: err // 'result' would be undefined in case of error
+                });
+            } else {
+                res.status(200).json({
+                    success: true,
+                    msg: "ดึงข้อมูลทั้งหมดได้สำเร็จ",
+                    data: result.rows // PostgreSQL returns data in 'rows'
+                });
+            }
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            success: false,
+            msg: "มีปัญาเกิดขึ้นระว่างการดึงข้อมูล",
+            data: error
+        });
+    }
+};
+
+
+const BomreportByid = async (req, res) => {
+    const id =req.params.id
+    // getBPbyBOMid,
+    //     getWDbyBOMid,
+    //     getShimbyBOMid,
+    //     getSDouterByBOMid,
+    //     getDatasheetBYBOMid,
+    //     getSticker_attachpaper_innerboxByBOMid,
+    //     getAddONByBOMid
+    try {
+        const headerResult = await bomReportServie.getHeaderByBOMid(id)
+        const psResult = await bomReportServie.getPSByBOMid(id)
+        const BPresult = await bomReportServie.getBPbyBOMid(id)
+        const WDresult =  await bomReportServie.getWDbyBOMid(id)
+        const Shimresult = await bomReportServie.getShimbyBOMid(id)
+        const SDOuterresult = await bomReportServie.getSDouterByBOMid(id)
+        const Dresult = await bomReportServie.getDatasheetBYBOMid(id)
+        const Sresult = await bomReportServie.getSticker_attachpaper_innerboxByBOMid(id)
+        const Aresult = await bomReportServie.getAddONByBOMid(id)
+        const bomList = [
+            ...BPresult, ...WDresult,...Shimresult,...SDOuterresult, ...Dresult,...Sresult,...Aresult
+        ]
+        
+        const mappedData = [...bomList]
+            .sort((a, b) => {
+                const idA = a.componentId ?? a.componentid ?? "";
+                const idB = b.componentId ?? b.componentid ?? "";
+                return idA.localeCompare(idB, "en", { sensitivity: "base" });
+            })
+            .map((item, index) => ({
+                itemNo: index + 1,
+                ...item
+            }));
+
+        // console.log("result", bomList)        
+        res.status(200).json({
+            success: true,
+            msg: 'ดึงข้อมูลทั้งหมดได้สำเร็จ',
+            data: {
+                bomListData :mappedData,
+                specificationData:psResult[0],
+                headerData:headerResult[0],
+                
+            }
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+        success: false,
+        msg: 'มีปัญหาเกิดขึ้นระหว่างการดึงข้อมูล',
+        error: error.message
+        });
+    }
+};
+
+
 module.exports = {
     Homedisplay,
     Wipdisplay,
@@ -1389,7 +1497,10 @@ module.exports = {
     datasheetdisplay,
     Wiptostoredisplay,
     datasheetdisplaybypartno,
-    datasheetdisplaydweight
+    datasheetdisplaydweight,
+    SD_Packagingdisplay,
+
+    BomreportByid
 
 }
 

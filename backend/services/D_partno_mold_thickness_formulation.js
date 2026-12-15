@@ -42,6 +42,20 @@ const getPartnomoldWeightthicknessFormulation = async (payload) =>{
     const result = await dbconnect.query(mysql, values);
     return result.rows
 }
+///Grade + MOLD+Weight+thickness
+const getPartnomoldWeightthicknessFormulationtoemail = async (payload) =>{
+    const mysql = `
+        SELECT *
+        FROM public.datasheet_partno_mold_thickness_fomulation f
+        LEFT JOIN public.datasheet_partno_mold_thickness t
+            ON f.partno_mold_thickness = t.partno_mold_thickness
+        WHERE f.partno_mold_thickness = $1
+        AND f.formulation = $2
+    `;
+    const values = [payload.partno_mold_thickness,payload.formulation]
+    const result = await dbconnect.query(mysql, values);
+    return result.rows
+}
 const getPartnomoldWeightthicknessFormulationtemp = async (payload) =>{
     const mysql =`
         SELECT DISTINCT 
@@ -217,6 +231,32 @@ const updatePartnomoldWeightthicknessFormulationservice = async (old_value, new_
     const result = await dbconnect.query(query, values);
     return result.rows
 }
+const updatemulpliplePartnomoldWeightthicknessFormulationservice = async (payload) =>{
+        const query = `
+           UPDATE public.datasheet_partno_mold_thickness_fomulation
+            SET 
+                formulation = $1,
+                grade_f = $2,
+                weight_f = $3,
+                grade_u = $4,
+                weight_u = $5
+            WHERE partno_mold_thickness_fomulation = $6
+            RETURNING *;
+    `;
+
+    const values = [
+        payload.formulation,
+        payload.grade_f,
+        payload.weight_f,
+        payload.grade_u || null,
+        payload.weight_u || 0,
+
+        // WHERE from old_value
+        payload.partno_mold_thickness_fomulation,
+    ];
+    const result = await dbconnect.query(query, values);
+    return result.rows
+}
 module.exports = {
     getPartnomoldWeightthicknessFormulation,
     getPartnomoldWeightthicknessFormulationtemp,
@@ -224,5 +264,7 @@ module.exports = {
     getAllPartnomoldThicknessformulation,
     createPartnomoldWeightthicknessFormulation,
     checkDuplicatePartnomoldWeightthicknessFormulation,
-    updatePartnomoldWeightthicknessFormulationservice
+    updatePartnomoldWeightthicknessFormulationservice,
+    getPartnomoldWeightthicknessFormulationtoemail,
+    updatemulpliplePartnomoldWeightthicknessFormulationservice
 }

@@ -19,6 +19,8 @@ import Datasheetdisplaybypartno from './Pages/Display/Datasheetdisplaybypartno';
 import Datasheetdisplaydweight from './Pages/Display/Datasheetdisplaydweight';
 import HomeDescription from './HomeDescription/HomeDescription';
 import APIMonitor from './Pages/Display/Apimonitor';
+import Sdpackaging from './Pages/Display/Sdpackaging';
+import MainBOMReport from './Pages/Display/BOMReport/MainBOMReport'
 //Protect Route
 import ProtectedRoute from './Components/ProtectedRoute';
 //package
@@ -54,6 +56,10 @@ import Bom from './Pages/Bom/Bom';
 import CreateBom from './Pages/Bom/Createbom';
 import UpdateBom from './Pages/Bom/Updatebom';
 import BomExcelImport from './Pages/Bom/BomExcelImport';
+import Updatemultiplebom from './Pages/Bom/Updatemultiplebom';
+
+//v2
+import Createbomv2 from './Pages/Bom/Createbomv2';
 //Drawing File
 import Drawingfile from './Pages/Drawingfile/Drawingfile';
 import CreateDrawingFile from './Pages/Drawingfile/Createdraingfile';
@@ -79,6 +85,7 @@ import Material from './Pages/Matertial/Material';
 import CreateMaterial from './Pages/Matertial/CreateMaterial';
 import UpdateMaterial from './Pages/Matertial/UpdateMaterial';
 import MaterialExcelImport from './Pages/Matertial/MaterialExcelImport';
+import Updatemultipleshim from './Pages/Shim/Updatemultipleshim';
 //kit
 import Kit from './Pages/Kit/Kit';
 
@@ -136,6 +143,7 @@ import CreatepartnoMoldthicknessFormulation from './Pages/D_partnoMoldthicknessF
 import UpdatepartnoMoldthicknessFormulation from './Pages/D_partnoMoldthicknessFormulation/UpdatepartnoMoldthicknessFormulation';
 import CreatepartnoMoldmachine from './Pages/D_partnomoldmachine/CreatepartnoMoldmachine';
 import D_partnoMoldmachine from './Pages/D_partnomoldmachine/PartnomoldMachine';
+import UpdatemultiplePartnomoldThicknessformulation from './Pages/D_partnoMoldthicknessFormulation/UpdatemultiplePartnomoldThicknessformulation';
 //
 import D_partnoGradethickness from './Pages/D_partno_grade_thickness/Partnogradethickness';
 import CreatepartnoGradethickness from './Pages/D_partno_grade_thickness/CreatepartnoGradethickness';
@@ -177,6 +185,7 @@ const App = () => {
               <Route path="/apimonitor" element={<APIMonitor />} />
               <Route path='/login' element={isAuthenticated ? <Navigate to='/Home' /> : <Loginpage />} />
               <Route path='/bomdisplay' element={isAuthenticated ? <Homepage /> : <Navigate to='/login' />} />
+              <Route path='/bomdisplay/:id' element={isAuthenticated ? <MainBOMReport /> : <Navigate to='/login' />} />
               <Route path='/Home' element={isAuthenticated ? <HomeDescription /> : <Navigate to='/login' />} />
               <Route path='/wipdisplay' element={isAuthenticated ? <Wipdisplay /> : <Navigate to='/login' />} />
               <Route path='/wipprocessdisplay' element={isAuthenticated ? <Wipprocessdisplay /> : <Navigate to='/login' />} />
@@ -187,6 +196,7 @@ const App = () => {
               <Route path='/datasheetdisplay' element={isAuthenticated ? <DataSheetreportList /> : <Navigate to='/login' />} />
               <Route path='/DatasheetWeight' element={isAuthenticated ? <DatasheetWeightGrid /> : <Navigate to='/login' />} />
               <Route path='/DatasheetPressure' element={isAuthenticated ? <DatasheetPressureGrid /> : <Navigate to='/login' />} />
+              <Route path='/sdPackage' element={isAuthenticated ? <Sdpackaging /> : <Navigate to='/login' />} />
               {/* <Route path='/apimonitor' element={isAuthenticated ? <APIMonitor allowedRoles={['superadmin']}/> : <Navigate to='/login' />} /> */}
 
               <Route path="/Package" element={isAuthenticated ? <Package /> : <Navigate to='/login' />} />
@@ -237,6 +247,7 @@ const App = () => {
               <Route path="/partnogradethickness" element={isAuthenticated ? <D_partnoGradethickness/> : <Navigate to='/login' />} />
                 <Route path="/CreatepartnoGradethickness" element={<CreatepartnoGradethickness />} />
                   <Route path="/partnogradethickness/:partno_formulation_thickness" element={<UpdatepartnoGradethickness />} />
+                  <Route path="/UpdatemultiplePartnomoldThicknessformulation" element={<UpdatemultiplePartnomoldThicknessformulation />} />
                 {/* </Route> */}
 
 
@@ -293,6 +304,7 @@ const App = () => {
               <Route element={<ProtectedRoute allowedRoles={['admin']} allowedPermissions={['shim']}/>}>
                 <Route path="/createshim" element={<CreateShim />} />
                 <Route path="/shim/:id" element={<UpdateShim />} />
+                <Route path="/updatemultipleshim" element={<Updatemultipleshim />} />
               </Route>
 
               <Route path="/drawing" element={isAuthenticated ? <Drawing /> : <Navigate to='/login' />} />
@@ -306,6 +318,8 @@ const App = () => {
                 <Route path="/createproductregister" element={<CreateBom />} />
                 <Route path="/createproductregisterbyexcel" element={<BomExcelImport />} />
                 <Route path="/productregister/:id" element={<UpdateBom />} />
+                <Route path="/updateproductregister" element={<Updatemultiplebom />} />
+                <Route path="/createproductregisterv2" element={<Createbomv2 />} />
               </Route>
 
               <Route element={<ProtectedRoute allowedRoles={['superadmin']} />}>

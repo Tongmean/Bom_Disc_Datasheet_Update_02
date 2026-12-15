@@ -46,7 +46,7 @@ const Tablecomponent = ({
             return { ...col, cellDataType: 'number' };
         }
 
-        if (col.field === 'Code_Fg') {
+        if (col.field === 'Production_Code') {
         const isDuplicate = getDuplicateChecker(col.field, rowData);
             return {
                 ...col,

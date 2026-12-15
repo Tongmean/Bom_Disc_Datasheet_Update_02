@@ -464,10 +464,34 @@ const D_partnoGradethickness = () => {
         try {
             setLoading(true);
             const packageData = (await fetchDatasheet_partnogradethickness()).data;
-            const mappedData = packageData.map((item) => ({
-                ...item,
-                partno_formulation_thickness: String(item.partno_formulation_thickness),
-            }));
+            // const mappedData = packageData.map((item) => ({
+            //     ...item,
+            //     partno_formulation_thickness: String(item.partno_formulation_thickness),
+            // }));
+            const mappedData = packageData.map((item) => {
+                const raw = String(item.partno_formulation_thickness || "");
+
+                // Split: D100-213-(14.8)
+                const [partnoRaw, formulation, thicknessRaw] = raw.split("-");
+
+                return {
+                    ...item,
+                    partno_formulation_thickness: raw,
+
+                    // if you want only number → 100
+                    partno: partnoRaw ? partnoRaw.replace(/\D/g, "") : null,
+
+                    // if you want full → D100, use this instead:
+                    // partno: partnoRaw || null,
+
+                    formulation: formulation || null,
+
+                    thickness: thicknessRaw
+                        ? thicknessRaw.replace(/[()]/g, "")
+                        : null
+                };
+            });
+            // console.log("mappedData",mappedData)
             setRowData(mappedData);
         } catch (err) {
             setError(err.message);

@@ -43,12 +43,14 @@ const UpdateBom = () => {
     const navigate = useNavigate();
 
     const columnNameLabels = {
+        
         Customer_Name: "ชื่อลูกค้า",
         Customer_Code: "รหัสลูกค้า",
         Type_Customer: "ประเภทลูกค้า",
         Sale_Code_Bom: "Code การขาย",
         Num: "เบอร์",
         Part_No: "Part No.",
+        Production_Code:"Production_Code",
         Code_Fg: "รหัส ERP (Code_Fg)",
         Drawing_No: "Drawing No.",
         Kit_Id: "Drawing No (Specific Requirement).",

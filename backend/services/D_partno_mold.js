@@ -24,7 +24,7 @@ const createPartnomold  = async (payload, userEmail) =>{
         VALUES ($1, $2, $3, $4, $5, $6);
 
     `
-    const partno_mold_thickness = `${payload.partno}-${payload.press_mold}-${payload.hotpress_mold}`;
+    const partno_mold_thickness = `D${payload.partno}-${payload.press_mold}-${payload.hotpress_mold}`;
 
     const values = [ partno_mold_thickness ,payload.partno,payload.press_mold, payload.hotpress_mold, payload.area, userEmail]
     const result = await dbconnect.query(mysql, values);

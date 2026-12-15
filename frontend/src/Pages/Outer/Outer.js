@@ -61,6 +61,9 @@ const Outer = () =>{
         { headerName: 'รหัส ERP พาเลท', field: 'Palete_Erp_Id' },
         { headerName: 'ชื่อ ERP พาเลท', field: 'Palete_Erp_Name' },
         { headerName: 'จำนวนพาเลท', field: 'Palete_Num' },
+        { headerName: 'รหัส ERP กระดาษ ลูกฟูก', field: 'Corrugate_paper_Erp_Id' },
+        { headerName: 'ชื่อ ERP กระดาษ ลูกฟูก', field: 'Corrugate_paper_Erp_Name' },
+        { headerName: 'จำนวนกระดาษ ลูกฟูก', field: 'Corrugate_paper_Num' },
 
         {
             headerName: 'Actions',

@@ -45,6 +45,7 @@ const CreateBom = () => {
         Sale_Code_Bom: "Code การขาย",
         Num: "เบอร์",
         Part_No: "Part No.",
+                Production_Code: "Production_Code",
         Code_Fg: "รหัส ERP (Code_Fg)",
         Drawing_No: "Drawing No.",
         Kit_Id: "Drawing No (Specific Requirement).",
@@ -333,6 +334,7 @@ const CreateBom = () => {
                 layout="vertical"
                 onFinish={handleSubmit}
                 initialValues={{
+                    Production_Code: '',
                     Code_Fg: '',
                     Num: '-',
                     Part_No: '',

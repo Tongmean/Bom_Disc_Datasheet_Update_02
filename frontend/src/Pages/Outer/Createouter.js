@@ -45,7 +45,10 @@ const CreateOuter = () => {
         Plywood_Num: 'จำนวนไม้อัด',
         Palete_Erp_Id: 'รหัส ERP พาเลท',
         Palete_Erp_Name: 'ชื่อ ERP พาเลท',
-        Palete_Num: 'จำนวนพาเลท'
+        Palete_Num: 'จำนวนพาเลท',
+        Corrugate_paper_Erp_Id: 'รหัส ERP กระดาษ ลูกฟูก',
+        Corrugate_paper_Erp_Name: 'ชื่อ ERP กระดาษ ลูกฟูก',
+        Corrugate_paper_Num: 'จำนวนกระดาษ ลูกฟูก'
     };
     const load = async () => {
         setLoading(true);
@@ -116,6 +119,12 @@ const CreateOuter = () => {
             const selected = PaleteOptions.find(item => item.Erp_Id === value);
             form.setFieldsValue({
                 Palete_Erp_Name: selected ? selected.Name_Erp : '-',
+            })
+        }
+        else if (key === 'Corrugate_paper_Erp_Id') {
+            const selected = CornerOptions.find(item => item.Erp_Id === value);
+            form.setFieldsValue({
+                Corrugate_paper_Erp_Name: selected ? selected.Name_Erp : '-',
             })
         }
     };
@@ -246,7 +255,10 @@ const CreateOuter = () => {
                         Plywood_Num: '-',  
                         Palete_Erp_Id: '-',
                         Palete_Erp_Name: '-',
-                        Palete_Num: '-'
+                        Palete_Num: '-',
+                        Corrugate_paper_Erp_Id: '-',
+                        Corrugate_paper_Erp_Name: '-',
+                        Corrugate_paper_Num: '-'
                     }}
                 >
                     <div className="row">
@@ -332,7 +344,27 @@ const CreateOuter = () => {
                                         </Select>
                                     </Form.Item>
                                 )
-                                : key === "Name_Erp_Outer" || key === "Name_Erp_Inner" || key === "Num_Outer" || key === "Corner_Paper_Erp_Name_1" || key === "Corner_Num_1" || key === "Corner_Paper_Erp_Name_2" || key === "Corner_Num_2" || key === "Plywood_Erp_Name" || key === "Plywood_Num" || key === "Palete_Erp_Name" || key === "Palete_Num" ? (
+                                : key === "Corrugate_paper_Erp_Id" ? (
+                                    <Form.Item
+                                        label={label}
+                                        name={key}
+                                        rules={[{ required: true, message: `กรุณาเลือก ${label}` }]}
+                                    >
+                                        <Select
+                                            showSearch
+                                            placeholder={`เลือก ${label}`}
+                                            onChange={(value) => handleSelectChange(value, key)}
+                                        >
+                                            <Option value="-">-</Option>
+                                            {(key === "Corrugate_paper_Erp_Id" ? CornerOptions : CornerOptions).map((item) => (
+                                                <Option key={item.Rm_Pk_Id} value={item.Erp_Id}>
+                                                    {item.Erp_Id}
+                                                </Option>
+                                            ))}
+                                        </Select>
+                                    </Form.Item>
+                                )
+                                : key === "Name_Erp_Outer" || key === "Name_Erp_Inner" || key === "Num_Outer" || key === "Corner_Paper_Erp_Name_1" || key === "Corner_Num_1" || key === "Corner_Paper_Erp_Name_2" || key === "Corner_Num_2" || key === "Plywood_Erp_Name" || key === "Plywood_Num" || key === "Palete_Erp_Name" || key === "Palete_Num" || key === "Corrugate_paper_Num" ? (
                                     <Form.Item
                                         label={label}
                                         name={key}

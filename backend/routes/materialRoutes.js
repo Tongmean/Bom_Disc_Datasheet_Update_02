@@ -7,6 +7,7 @@ const {
     updateMaterial,
     uploadMaterialMiddleware,
     deleteMaterial,
+    deleteMultipleMaterial,
     postMultipleMaterial
 
 } =  require("../controller/Materialcontroller");
@@ -18,6 +19,7 @@ router.post('/create',uploadMaterialMiddleware, postMaterial);
 router.put('/update/:id',uploadMaterialMiddleware, updateMaterial);
 router.delete('/delete/:id', deleteMaterial);
 router.post('/createmultiple', postMultipleMaterial);
+router.post('/deletemultiple', deleteMultipleMaterial);
 
 
 

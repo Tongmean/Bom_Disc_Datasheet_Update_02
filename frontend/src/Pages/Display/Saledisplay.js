@@ -28,8 +28,10 @@ const Saledisplay = () => {
   const [drawingNoFilter, setDrawingNoFilter] = useState([]);
 
   const { lastEvent } = useContext(SocketContext);
+  const [sellectrow, setSelectedRow] = useState(0);
 
   const columnDefs = [
+        { headerName: 'Production_code', field: 'Production_Code', checkboxSelection: true, headerCheckboxSelection: true , pinned: 'left', cellStyle: { backgroundColor: "#FFF3CD" }},
     { headerName: 'รหัส ERP (Code_Fg)', field: 'Code_Fg', checkboxSelection: true, headerCheckboxSelection: true , pinned: 'left', cellStyle: { backgroundColor: "#FFF3CD" }},
     // { headerName: 'เบอร์', field: 'Num' },
     { headerName: 'Part No.', field: 'Part_No' },
@@ -154,6 +156,7 @@ const Saledisplay = () => {
   const onSelectionChanged = () => {
     const selectedRows = gridApi.getSelectedRows();
     console.log('Selected rows:', selectedRows);
+    setSelectedRow(selectedRows.length)
   };
   const handleShowDetails = async (data) => {
       setSelectedData(data);
@@ -367,7 +370,13 @@ const Saledisplay = () => {
         <div style={{ color: 'red' }}>{`Error: ${error}`}</div>
       ) : (
         <div style={{ marginBottom: '20px'}}>
-            <ExcelExportButton gridApi={gridApi} columnDefs={columnDefs} Tablename="Bom" />
+            {/* <ExcelExportButton gridApi={gridApi} columnDefs={columnDefs} sellectrow = {(gridApi.getSelectedRows() || 0).length || 0} Tablename="Bom" /> */}
+            <ExcelExportButton
+                gridApi={gridApi}
+                columnDefs={columnDefs}
+                sellectrow={sellectrow}
+                Tablename="Bom"
+            />
             <ClipboardButton gridApi={gridApi} columnDefs={columnDefs} />
             <Tablecomponent
                 columnDefs={columnDefs}

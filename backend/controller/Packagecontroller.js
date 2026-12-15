@@ -4,7 +4,9 @@ const path = require('path');
 const fs = require('fs');
 const { logUpdate } = require('../utility/updateLog');
 // Ensure the upload directory exists
-const uploadDir = path.join(__dirname, '../Assets/Package');
+const ASSETS_ROOT = path.resolve('X:/RD/RDGROUP/115. Tongmean/000 Sytem Assets/Bom_Disc/Assets');
+
+const uploadDir = path.join(ASSETS_ROOT, 'Package');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 // Configure Multer for file storage

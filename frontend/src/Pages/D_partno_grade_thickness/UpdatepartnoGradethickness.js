@@ -48,7 +48,7 @@ const UpdatepartnoGradethickness = () => {
             try {
                 // 1. Dropdown options for partno_mold_thickness_grade
                 const optData = (await DatasheetgetAll_partnogradethickness()).data;
-                console.log('optData →', optData); // remove after confirming shape
+                // console.log('optData →', optData); // remove after confirming shape
 
                 const options = [
                     ...new Map(
@@ -301,7 +301,12 @@ const UpdatepartnoGradethickness = () => {
                             <Button
                                 type="default"
                                 className="me-2"
-                                onClick={() => navigate('/partnogradethickness')}
+                                onClick={() => 
+
+                                    navigate('/partnogradethickness', {
+                                        state: { highlight: String(partno_formulation_thickness) },
+                                    })
+                                }
                             >
                                 Back
                             </Button>

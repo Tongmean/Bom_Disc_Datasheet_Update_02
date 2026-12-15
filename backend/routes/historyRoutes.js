@@ -9,7 +9,8 @@ const {getDatasheetfilelog, getMateriallog, getShimfilelog, getEmarklog, getProd
     getWipprocesslog,
     getD_Pressurelog,
     getMpointlog,
-    getDrawingspecificfilelog
+    getDrawingspecificfilelog,
+    getPartnomoldThicknessformulationlog
 } =  require("../controller/Historylog");
 
 
@@ -39,5 +40,6 @@ router.get('/data-sheet/pressure/:id',getD_Pressurelog);
 router.get('/Wipprocess/:id', getWipprocesslog);
 router.get('/mpoint/:id', getMpointlog);
 router.get('/drawingspecific/:id', getDrawingspecificfilelog);
+router.get('/datasheet/partnomoldthicknessformulation/:id', getPartnomoldThicknessformulationlog);
 
 module.exports = router;

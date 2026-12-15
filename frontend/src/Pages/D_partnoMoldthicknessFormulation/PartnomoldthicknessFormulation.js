@@ -1,9 +1,14 @@
+
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Tablecomponent from '../../Components/Tablecomponent';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Select, Button, Spin } from 'antd';
 import '../../Styles/global.css';
-import { getAllDatasheet_partnoMoldthicknessFormulation } from '../../Ultility/Datasheet_partno_mold_thickness_formulation';
+import ExcelExportButton from '../../Components/ExcelExportButton';
+import { getAllDatasheet_partnoMoldthicknessFormulation, fetchHistoryLog } from '../../Ultility/Datasheet_partno_mold_thickness_formulation';
+// ── ADD: import history log utility and DetailModal ──────────────────────────
+// import { getHistoryLog_partnoMoldthicknessFormulation } from '../../Ultility/Datasheet_partno_mold_thickness_formulation';
+import DetailModal from '../D_partnoMoldthicknessFormulation/DetailModal'; // adjust path as needed
 
 const { Option } = Select;
 
@@ -24,6 +29,14 @@ const D_partnoMoldthicknessFormulation = () => {
     const [rowData, setRowData]                       = useState([]);
     const [filteredData, setFilteredData]             = useState([]);
     const [tempHighlightId, setTempHighlightId]       = useState(null);
+    const [gridApi, setGridApi] = useState(null)
+    const [selectedData, setSelectedData] = useState(0);
+    // ── ADD: modal + history log states ─────────────────────────────────────
+    const [showModal, setShowModal]                   = useState(false);
+    const [selectedRow, setSelectedRow]               = useState(null);
+    const [historyLog, setHistoryLog]                 = useState([]);
+    const [historyLoading, setHistoryLoading]         = useState(false);
+    // const [sellectrow, setSelectedRow] = useState(0);
 
     // ─── Filters (restored from localStorage on init) ─────────────────────────
     const saved = loadSavedFilters();
@@ -39,7 +52,6 @@ const D_partnoMoldthicknessFormulation = () => {
     const pendingHighlight = useRef(null);
     const suppressClearRef = useRef(false);
 
-
     // ─── Persist filters to localStorage ──────────────────────────────────────
     useEffect(() => {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -50,7 +62,6 @@ const D_partnoMoldthicknessFormulation = () => {
             gradeFFilter,
         }));
     }, [partnoFilter, pressMoldFilter, hotpressMoldFilter, formulationFilter, gradeFFilter]);
-
 
     // ─── Row class ─────────────────────────────────────────────────────────────
     const getRowClass = (params) => {
@@ -64,22 +75,27 @@ const D_partnoMoldthicknessFormulation = () => {
         setTimeout(() => gridApiRef.current?.redrawRows(), 0);
     }, [tempHighlightId]);
 
-
     // ─── onGridReady ───────────────────────────────────────────────────────────
     const onGridReady = (params) => {
+        setGridApi(params.api);
         gridApiRef.current = params.api;
         tryApplyHighlight();
     };
-
-
+    const onSelectionChanged = () => {
+        const selectedRows = gridApi.getSelectedRows();
+        console.log('Selected rows:', selectedRows);
+        // console.log('Selected rows:', selectedRows.length);
+        setSelectedRow(selectedRows)
+        setSelectedData(selectedRows.length)
+    };
     // ─── Core scroll + highlight ───────────────────────────────────────────────
     const tryApplyHighlight = useCallback(() => {
         const id = pendingHighlight.current;
+        // console.log("pendingHighlight.current", pendingHighlight.current)
         if (!id || !gridApiRef.current) return;
 
         const rowNode = gridApiRef.current.getRowNode(String(id));
         if (!rowNode) return;
-
         gridApiRef.current.ensureIndexVisible(rowNode.rowIndex, 'middle');
         setTempHighlightId(String(id));
         pendingHighlight.current = null;
@@ -88,9 +104,9 @@ const D_partnoMoldthicknessFormulation = () => {
         setTimeout(() => { suppressClearRef.current = false; }, 300);
     }, []);
 
-
     // ─── Pick up highlight id from navigation state ────────────────────────────
     useEffect(() => {
+        // console.log("location.state?.highlight", location.state?.highlight)
         const id = location.state?.highlight;
         if (id) {
             pendingHighlight.current = String(id);
@@ -99,13 +115,11 @@ const D_partnoMoldthicknessFormulation = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [location.state]);
 
-
     // ─── After filtered data loads, apply any pending highlight ───────────────
     useEffect(() => {
         if (filteredData.length > 0) tryApplyHighlight();
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [filteredData]);
-
 
     // ─── Click outside clears highlight ───────────────────────────────────────
     useEffect(() => {
@@ -117,6 +131,25 @@ const D_partnoMoldthicknessFormulation = () => {
         return () => document.removeEventListener('click', handleClickOutside);
     }, []);
 
+
+    // ── ADD: open modal handler — fetches history log then shows modal ────────
+    const handleOpenDetail = useCallback(async (rowData) => {
+        setSelectedRow(rowData);
+        setHistoryLog([]);
+        setShowModal(true);
+        setHistoryLoading(true);
+        try {
+            const id = rowData.partno_mold_thickness_fomulation;
+            const res = await fetchHistoryLog(id);
+            // console.log("res",res)
+            setHistoryLog(res || []);
+        } catch (err) {
+            console.error('Failed to fetch history log:', err);
+            setHistoryLog([]);
+        } finally {
+            setHistoryLoading(false);
+        }
+    }, []);
 
     // ─── Filter logic ──────────────────────────────────────────────────────────
     const handleFilterChange = useCallback(() => {
@@ -134,7 +167,6 @@ const D_partnoMoldthicknessFormulation = () => {
         handleFilterChange();
     }, [handleFilterChange]);
 
-
     // ─── Clear filters ─────────────────────────────────────────────────────────
     const clearFilters = () => {
         setPartnoFilter([]);
@@ -145,9 +177,7 @@ const D_partnoMoldthicknessFormulation = () => {
         localStorage.removeItem(STORAGE_KEY);
     };
 
-
     // ─── Cross-filter-aware option builder ────────────────────────────────────
-    // Each dropdown excludes its own filter so it always shows all its own values
     const getOptions = (field, excludeFilters = {}) => {
         const {
             partno        = partnoFilter,
@@ -171,7 +201,6 @@ const D_partnoMoldthicknessFormulation = () => {
         )];
     };
 
-
     // ─── Column defs ───────────────────────────────────────────────────────────
     const columnDefs = [
         {
@@ -180,12 +209,14 @@ const D_partnoMoldthicknessFormulation = () => {
             pinned: 'left',
             minWidth: 280,
             cellStyle: { backgroundColor: '#FFF3CD' },
+            checkboxSelection: true, headerCheckboxSelection: true
         },
-        { headerName: 'เบอร์',         field: 'partno',        width: 100 },
-        { headerName: 'แม่พิมพ์เย็น',  field: 'press_mold',    width: 130 },
-        { headerName: 'แม่พิมพ์ร้อน',  field: 'hotpress_mold', width: 150 },
-        { headerName: 'ความหนา',       field: 'thickness'               },
-        { headerName: 'พื้นที่',        field: 'area'                    },
+        { headerName: 'partno_mold_thickness',         field: 'partno_mold_thickness',        minWidth: 280 },
+        // { headerName: 'เบอร์',         field: 'partno',        width: 100 },
+        // { headerName: 'แม่พิมพ์เย็น',  field: 'press_mold',    width: 130 },
+        // { headerName: 'แม่พิมพ์ร้อน',  field: 'hotpress_mold', width: 150 },
+        // { headerName: 'ความหนา',       field: 'thickness'               },
+        // { headerName: 'พื้นที่',        field: 'area'                    },
         { headerName: 'สูตร',          field: 'formulation'             },
         { headerName: 'เกรด F',        field: 'grade_f'                 },
         { headerName: 'น้ำหนัก F',     field: 'weight_f'                },
@@ -200,23 +231,35 @@ const D_partnoMoldthicknessFormulation = () => {
             headerName: 'Actions',
             field: 'actions',
             pinned: 'right',
+            minWidth: 160,
+            // ── REVISED: two buttons — Detail + Edit ──────────────────────
             cellRenderer: (params) => (
-                <button
-                    className="btn btn-secondary btn-sm"
-                    onClick={() =>
-                        navigate(
-                            `/partnoMoldthicknessFormulation/${encodeURIComponent(
-                                params.data.partno_mold_thickness_fomulation
-                            )}`
-                        )
-                    }
-                >
-                    Edit
-                </button>
+                <div style={{ display: 'flex', gap: 6 }}>
+                    <button
+                        className="btn btn-info btn-sm"
+                        onClick={(e) => {
+                            e.stopPropagation(); // prevent click-outside from firing
+                            handleOpenDetail(params.data);
+                        }}
+                    >
+                        Detail
+                    </button>
+                    <button
+                        className="btn btn-secondary btn-sm"
+                        onClick={() =>
+                            navigate(
+                                `/partnoMoldthicknessFormulation/${encodeURIComponent(
+                                    params.data.partno_mold_thickness_fomulation
+                                )}`
+                            )
+                        }
+                    >
+                        Edit
+                    </button>
+                </div>
             ),
         },
     ];
-
 
     // ─── Load data ─────────────────────────────────────────────────────────────
     const load = async () => {
@@ -228,6 +271,7 @@ const D_partnoMoldthicknessFormulation = () => {
                 partno_mold_thickness_fomulation: String(item.partno_mold_thickness_fomulation),
                 weight_u: item.weight_u === 0 ? '' : item.weight_u,
             }));
+            // console.log("mappedData", mappedData)
             setRowData(mappedData);
         } catch (err) {
             setError(err.message);
@@ -237,7 +281,6 @@ const D_partnoMoldthicknessFormulation = () => {
     };
 
     useEffect(() => { load(); }, []);
-
 
     // ─── Render ────────────────────────────────────────────────────────────────
     return (
@@ -262,13 +305,8 @@ const D_partnoMoldthicknessFormulation = () => {
                     {/* เบอร์ */}
                     <div style={{ flex: '1 1 18%', minWidth: 160 }}>
                         <label>Filter by เบอร์:</label>
-                        <Select
-                            mode="multiple"
-                            showSearch
-                            style={{ width: '100%' }}
-                            value={partnoFilter}
-                            onChange={setPartnoFilter}
-                        >
+                        <Select mode="multiple" showSearch style={{ width: '100%' }}
+                            value={partnoFilter} onChange={setPartnoFilter}>
                             {getOptions('partno', { partno: [] }).map((v) => (
                                 <Option key={v} value={v}>{v}</Option>
                             ))}
@@ -278,13 +316,8 @@ const D_partnoMoldthicknessFormulation = () => {
                     {/* แม่พิมพ์เย็น */}
                     <div style={{ flex: '1 1 18%', minWidth: 160 }}>
                         <label>Filter by แม่พิมพ์เย็น:</label>
-                        <Select
-                            mode="multiple"
-                            showSearch
-                            style={{ width: '100%' }}
-                            value={pressMoldFilter}
-                            onChange={setPressMoldFilter}
-                        >
+                        <Select mode="multiple" showSearch style={{ width: '100%' }}
+                            value={pressMoldFilter} onChange={setPressMoldFilter}>
                             {getOptions('press_mold', { press_mold: [] }).map((v) => (
                                 <Option key={v} value={v}>{v}</Option>
                             ))}
@@ -294,13 +327,8 @@ const D_partnoMoldthicknessFormulation = () => {
                     {/* แม่พิมพ์ร้อน */}
                     <div style={{ flex: '1 1 18%', minWidth: 160 }}>
                         <label>Filter by แม่พิมพ์ร้อน:</label>
-                        <Select
-                            mode="multiple"
-                            showSearch
-                            style={{ width: '100%' }}
-                            value={hotpressMoldFilter}
-                            onChange={setHotpressMoldFilter}
-                        >
+                        <Select mode="multiple" showSearch style={{ width: '100%' }}
+                            value={hotpressMoldFilter} onChange={setHotpressMoldFilter}>
                             {getOptions('hotpress_mold', { hotpress_mold: [] }).map((v) => (
                                 <Option key={v} value={v}>{v}</Option>
                             ))}
@@ -310,13 +338,8 @@ const D_partnoMoldthicknessFormulation = () => {
                     {/* สูตร */}
                     <div style={{ flex: '1 1 18%', minWidth: 160 }}>
                         <label>Filter by สูตร:</label>
-                        <Select
-                            mode="multiple"
-                            showSearch
-                            style={{ width: '100%' }}
-                            value={formulationFilter}
-                            onChange={setFormulationFilter}
-                        >
+                        <Select mode="multiple" showSearch style={{ width: '100%' }}
+                            value={formulationFilter} onChange={setFormulationFilter}>
                             {getOptions('formulation', { formulation: [] }).map((v) => (
                                 <Option key={v} value={v}>{v}</Option>
                             ))}
@@ -326,13 +349,8 @@ const D_partnoMoldthicknessFormulation = () => {
                     {/* เกรด F */}
                     <div style={{ flex: '1 1 18%', minWidth: 160 }}>
                         <label>Filter by เกรด F:</label>
-                        <Select
-                            mode="multiple"
-                            showSearch
-                            style={{ width: '100%' }}
-                            value={gradeFFilter}
-                            onChange={setGradeFFilter}
-                        >
+                        <Select mode="multiple" showSearch style={{ width: '100%' }}
+                            value={gradeFFilter} onChange={setGradeFFilter}>
                             {getOptions('grade_f', { grade_f: [] }).map((v) => (
                                 <Option key={v} value={v}>{v}</Option>
                             ))}
@@ -340,11 +358,7 @@ const D_partnoMoldthicknessFormulation = () => {
                     </div>
 
                 </div>
-                <Button
-                    type="default"
-                    style={{ marginTop: 10 }}
-                    onClick={clearFilters}
-                >
+                <Button type="default" style={{ marginTop: 10 }} onClick={clearFilters}>
                     Clear Filters
                 </Button>
             </div>
@@ -358,14 +372,19 @@ const D_partnoMoldthicknessFormulation = () => {
                 >
                     เพิ่มรายการ
                 </button>
+                <button
+                    className="btn btn-info btn-sm"
+                    style={{ marginBottom: 10 }}
+                    onClick={() => navigate('/UpdatemultiplePartnomoldThicknessformulation')}
+                >
+                    Update Multiple รายการ
+                </button>
+                 <ExcelExportButton gridApi={gridApi} columnDefs={columnDefs} sellectrow = {selectedData} Tablename = "partno_mold_thickness_fomulation"/>
             </div>
-
+           
             {/* ── Table ──────────────────────────────────────────────────────── */}
             {loading ? (
-                <div
-                    className="d-flex justify-content-center align-items-center"
-                    style={{ height: '100vh' }}
-                >
+                <div className="d-flex justify-content-center align-items-center" style={{ height: '100vh' }}>
                     <Spin size="large" />
                 </div>
             ) : error ? (
@@ -375,12 +394,21 @@ const D_partnoMoldthicknessFormulation = () => {
                     columnDefs={columnDefs}
                     rowData={filteredData}
                     onGridReady={onGridReady}
+                    onSelectionChanged={onSelectionChanged}
                     getRowClass={getRowClass}
-                    getRowId={(params) =>
-                        String(params.data.partno_mold_thickness_fomulation)
-                    }
+                    getRowId={(params) => String(params.data.partno_mold_thickness_fomulation)}
                 />
             )}
+
+            {/* ── ADD: Detail Modal ───────────────────────────────────────────── */}
+            <DetailModal
+                show={showModal}
+                onHide={() => setShowModal(false)}
+                // data={selectedRow.?[0] ?? {}}
+                data={selectedRow?.[0] ?? {}}
+                Tablename="Partno Mold Thickness Formulation"
+                historyLog={historyLoading ? [] : historyLog}
+            />
         </>
     );
 };

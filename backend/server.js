@@ -52,24 +52,14 @@ monitorSystem();
 app.use(cors());
 app.use(bodyParser.json());
 const path = require('path');
-// Serve static files from the 'Assets' folder
-// app.use('/Assets', express.static(path.join(__dirname, 'Assets')));
-// app.use(
-//   '/X:/RD/RDGROUP/115. Tongmean/000 Sytem Assets/Bom_Disc/Assets',
-//   express.static(
-//     path.resolve(
-//       'X:/RD/RDGROUP/115. Tongmean/000 Sytem Assets/Bom_Disc/Assets'
-//     )
-//   )
-// );
+
+app.use(compression());
+//Access Manually path
+// Serve static files from the 'Assets' directory
 // ✅ Single source of truth
 const AssetsPath = path.resolve(
   'X:/RD/RDGROUP/115. Tongmean/000 Sytem Assets/Bom_Disc/Assets'
 );
-app.use(compression());
-//Access Manually path
-// const AssetsPath = path.join(__dirname, 'Assets');
-// Serve static files from the 'Assets' directory
 app.use('/Assets', express.static(AssetsPath));
 // Enable directory listing
 app.get('/Assets/*?', (req, res) => {
@@ -177,16 +167,7 @@ app.use('/api/datasheet/',requireAuth, D_displayReport);
 require('dotenv').config();
 const port = process.env.PORT || 8001;
 const host = "0.0.0.0";
-//Listen require
-// app.listen(port, host,  (req, res)=>{
 
-//     // setTimeout(() => {
-//     //     throw new Error("Simulated crash");
-//     // }, 2000);
-
-//     console.log(`Backend running at http://${host}:${port}`);
-//     console.log("Server run on port:", port);
-// });
 server.listen(port, host, () => {
     console.log(`Backend running at http://${host}:${port}`);
     console.log("Server run on port:", port);

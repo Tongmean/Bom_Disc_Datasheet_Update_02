@@ -25,6 +25,7 @@ router.post('/getallpartnomoldthicknessformulation', DpartnoMoldthicknessformula
 router.post('/getsellectedpartnomoldthicknessformulation', DpartnoMoldthicknessformulation.getSellectedpartno_mold_thickness_formulation);
 router.post('/createpartnomoldthicknessformulation', DpartnoMoldthicknessformulation.createPartnomoldthicknessFormulation);
 router.post('/getrecordbypartnomoldthicknessformulation', DpartnoMoldthicknessformulation.getRecordbyPartnomoldThicknessformulation);
+router.post('/updatemultiplepartnomoldthicknessformulation', DpartnoMoldthicknessformulation.updateMultiplePartnomoldthicknessFormulationcontroller);
 
 router.post('/updatepartnomoldthicknessformulation', DpartnoMoldthicknessformulation.updatePartnomoldthicknessFormulation);
 

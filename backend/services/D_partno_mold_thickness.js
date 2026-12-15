@@ -50,12 +50,12 @@ const createPartnomoldThickness  = async (payload, userEmail) =>{
         thickness_lining,
         created_by
     )
-    VALUES ($1, $2, $3, $4, $5, $6, $7);
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
 
     `
     const partno_mold_thickness = `D${payload.partno}-${payload.press_mold}-${payload.hotpress_mold}-(${payload.thickness})`;
 
-    const values = [ partno_mold_thickness ,payload.partno,payload.press_mold, payload.hotpress_mold, payload.area, payload.thickness, payload.thickness_lining, userEmail]
+    const values = [ partno_mold_thickness ,payload.partno, payload.press_mold, payload.hotpress_mold, payload.area, payload.thickness, payload.thickness_lining, userEmail]
     const result = await dbconnect.query(mysql, values);
     return result.rows
 }

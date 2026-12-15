@@ -11,6 +11,8 @@ export const fetchStatusproduct = [
     { label: 'ประเมินราคา', value: 'ประเมินราคา' },
     { label: 'ทดลองผลิต APQP', value: 'ทดลองผลิต APQP' },
     { label: 'Obsolete', value: 'Obsolete' },
+    { label: 'Sample', value: 'Sample' },
+    { label: 'HOLD', value: 'HOLD' },
 ]
 //Product Register
 export const fetchtypecustomerproduct = [
