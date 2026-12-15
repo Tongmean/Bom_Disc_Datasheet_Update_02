@@ -5,139 +5,153 @@ const bomReportServie = require('../services/BOMReportservice')
 const Homedisplay = async (req, res) => {
    
     const sqlCommand = `
-        SELECT DISTINCT 
-            "bom"."id",
-            "bom"."Drawing_No",
-            "bom"."Production_Code",
+    SELECT DISTINCT 
+	"bom"."id",
+	"bom"."Drawing_No",
+	"bom"."Production_Code",
 
-            "bom"."Code_Fg", "bom"."Customer_Name", "bom"."Sale_Code_Bom", "bom"."Part_No", "bom"."Num" AS "Num1", "bom"."Pcs_Per_Set", "bom"."Status","bom"."Shim_No",
-            "bom"."Weight","bom"."Emark_Id","bom"."CreateAt","bom"."CreateBy", "bom"."Check_Status", "bom"."Remark", "bom"."Check_By", "bom"."Check_At",
-            "Drawing"."Erp_Id_BP1", "Drawing"."Name_BP1", "Drawing"."Id_BP1", "Drawing"."Quantity_BP1",
-            "Drawing"."Erp_Id_BP2", "Drawing"."Name_BP2", "Drawing"."Id_BP2", "Drawing"."Quantity_BP2",
-            "Drawing"."Erp_Id_BP3", "Drawing"."Name_BP3", "Drawing"."Id_BP3", "Drawing"."Quantity_BP3",
-            "Drawing"."Erp_Id_BP4", "Drawing"."Name_BP4", "Drawing"."Id_BP4", "Drawing"."Quantity_BP4",
-            "Drawing"."Erp_Id_BP4", "Drawing"."Name_BP4", "Drawing"."Id_BP4", "Drawing"."Quantity_BP4",
-            "Drawing"."Erp_Id_WD1", "Drawing"."Name_WD1", "Drawing"."Id_WD1", "Drawing"."Quantity_WD1",
-            "Drawing"."Erp_Id_WD2", "Drawing"."Name_WD2", "Drawing"."Id_WD2", "Drawing"."Quantity_WD2",
-            "Drawing"."Erp_Id_WD3", "Drawing"."Name_WD3", "Drawing"."Id_WD3", "Drawing"."Quantity_WD3",
-            "Drawing"."Part_No" AS "Num",
-            "bom"."Shim_Attach", "Product_Spec"."Product_Spec_Id",
-            "Shim"."Erp_Id_SP1", "Shim"."Name_SP1", "Shim"."Id_SP1", "Shim"."Quantity_SP1",
-            "Shim"."Erp_Id_SP2", "Shim"."Name_SP2", "Shim"."Id_SP2", "Shim"."Quantity_SP2",
-            "Shim"."Erp_Id_SP3", "Shim"."Name_SP3", "Shim"."Id_SP3", "Shim"."Quantity_SP3",
-            "Product_Spec"."Slot", "Product_Spec"."Chamfer", "Product_Spec"."Color", "Product_Spec"."Coating", "Product_Spec"."Scoarching",
-            "Product_Spec"."Attach_Paper_Erp_Id_1", "Product_Spec"."Name_Attach_Paper_1", "Product_Spec"."Num_Attach_1",
-            "Product_Spec"."Attach_Paper_Erp_Id_2", "Product_Spec"."Name_Attach_Paper_2", "Product_Spec"."Num_Attach_2",
-            "Product_Spec"."Attach_Paper_Erp_Id_3", "Product_Spec"."Name_Attach_Paper_3", "Product_Spec"."Num_Attach_3",
-            "Product_Spec"."Attach_Paper_Erp_Id_4", "Product_Spec"."Name_Attach_Paper_4", "Product_Spec"."Num_Attach_4",
-            "Product_Spec"."Additional_Tool_Erp_Id_1" AS "Additional_Tool_Erp_Id_1_product_Spec", "Product_Spec"."Name_Erp_Additional_Tool_1" AS "Name_Erp_Additional_Tool_1_product_Spec", "Product_Spec"."Num_Additional_Tool_1",
-            "Product_Spec"."Additional_Tool_Erp_Id_2" AS "Additional_Tool_Erp_Id_2_product_Spec","Product_Spec"."Name_Erp_Additional_Tool_2" AS "Name_Erp_Additional_Tool_2_product_Spec", "Product_Spec"."Num_Additional_Tool_2",
-            "Product_Spec"."Additional_Tool_Erp_Id_3", "Product_Spec"."Name_Erp_Additional_Tool_3", "Product_Spec"."Num_Additional_Tool_3",
-            "Product_Spec"."Sticker_Erp_Id_1", "Product_Spec"."Sticker_Name_1", "Product_Spec"."Num_Sticker_1",
-            "Product_Spec"."Sticker_Erp_Id_2", "Product_Spec"."Sticker_Name_2", "Product_Spec"."Num_Sticker_2",
-            "Product_Spec"."Sticker_Erp_Id_3", "Product_Spec"."Sticker_Name_3", "Product_Spec"."Num_Sticker_3",
-            "Additional_Package"."Additional_Tool_Erp_Id_1", "Additional_Package"."Name_Additional_Tool_1","Additional_Package"."Quantity_Additional_Tool_1",
-            "Additional_Package"."Additional_Tool_Erp_Id_2", "Additional_Package"."Name_Additional_Tool_2","Additional_Package"."Quantity_Additional_Tool_2",
-            "Package"."Rm_Pk_Id", "Package"."Erp_Id", "Package"."Name_Erp", "Package"."Erp_Id",
-            "bom"."Quantity_Display_Box", "bom"."Outer_Package",
-            "Outer"."Num_Outer", "Outer"."Outer_Id", "Outer"."Name_Erp_Outer","Outer"."Erp_Id_Outer",
-            "Outer"."Set_Per_Outer", "Outer"."Outer_Per_pallet", "Outer"."Set_Per_Pallet",
-            "Outer"."Corner_Paper_Erp_Id_1", "Outer"."Corner_Paper_Erp_Name_1", "Outer"."Corner_Num_1",
-            "Outer"."Corner_Paper_Erp_Id_2", "Outer"."Corner_Paper_Erp_Name_2", "Outer"."Corner_Num_2",
-            "Outer"."Plywood_Erp_Id", "Outer"."Plywood_Erp_Name", "Outer"."Plywood_Num",
-            "Outer"."Palete_Erp_Id", "Outer"."Palete_Erp_Name", "Outer"."Palete_Num",
-            "Outer"."Corrugate_paper_Erp_Id", "Outer"."Corrugate_paper_Erp_Name", "Outer"."Corrugate_paper_Num",
-            "Shim"."Compact_No_Modify",
-            "bom"."Data_Sheet_No",
+	"bom"."Code_Fg", "bom"."Customer_Name", "bom"."Sale_Code_Bom", "bom"."Part_No", "bom"."Num" AS "Num1", "bom"."Pcs_Per_Set", "bom"."Status","bom"."Shim_No",
+	"bom"."Weight","bom"."Emark_Id","bom"."CreateAt","bom"."CreateBy", "bom"."Check_Status", "bom"."Remark", "bom"."Check_By", "bom"."Check_At",
+	"Drawing"."Erp_Id_BP1", "Drawing"."Name_BP1", "Drawing"."Id_BP1", "Drawing"."Quantity_BP1",
+	"Drawing"."Erp_Id_BP2", "Drawing"."Name_BP2", "Drawing"."Id_BP2", "Drawing"."Quantity_BP2",
+	"Drawing"."Erp_Id_BP3", "Drawing"."Name_BP3", "Drawing"."Id_BP3", "Drawing"."Quantity_BP3",
+	"Drawing"."Erp_Id_BP4", "Drawing"."Name_BP4", "Drawing"."Id_BP4", "Drawing"."Quantity_BP4",
+	"Drawing"."Erp_Id_BP4", "Drawing"."Name_BP4", "Drawing"."Id_BP4", "Drawing"."Quantity_BP4",
+	"Drawing"."Erp_Id_WD1", "Drawing"."Name_WD1", "Drawing"."Id_WD1", "Drawing"."Quantity_WD1",
+	"Drawing"."Erp_Id_WD2", "Drawing"."Name_WD2", "Drawing"."Id_WD2", "Drawing"."Quantity_WD2",
+	"Drawing"."Erp_Id_WD3", "Drawing"."Name_WD3", "Drawing"."Id_WD3", "Drawing"."Quantity_WD3",
+	"Drawing"."Part_No" AS "Num",
+	"bom"."Shim_Attach", "Product_Spec"."Product_Spec_Id",
+	"Shim"."Erp_Id_SP1", "Shim"."Name_SP1", "Shim"."Id_SP1", "Shim"."Quantity_SP1",
+	"Shim"."Erp_Id_SP2", "Shim"."Name_SP2", "Shim"."Id_SP2", "Shim"."Quantity_SP2",
+	"Shim"."Erp_Id_SP3", "Shim"."Name_SP3", "Shim"."Id_SP3", "Shim"."Quantity_SP3",
+	"Product_Spec"."Slot", "Product_Spec"."Chamfer", "Product_Spec"."Color", "Product_Spec"."Coating", "Product_Spec"."Scoarching",
+	"Product_Spec"."Attach_Paper_Erp_Id_1", "Product_Spec"."Name_Attach_Paper_1", "Product_Spec"."Num_Attach_1",
+	"Product_Spec"."Attach_Paper_Erp_Id_2", "Product_Spec"."Name_Attach_Paper_2", "Product_Spec"."Num_Attach_2",
+	"Product_Spec"."Attach_Paper_Erp_Id_3", "Product_Spec"."Name_Attach_Paper_3", "Product_Spec"."Num_Attach_3",
+	"Product_Spec"."Attach_Paper_Erp_Id_4", "Product_Spec"."Name_Attach_Paper_4", "Product_Spec"."Num_Attach_4",
+	"Product_Spec"."Additional_Tool_Erp_Id_1" AS "Additional_Tool_Erp_Id_1_product_Spec", "Product_Spec"."Name_Erp_Additional_Tool_1" AS "Name_Erp_Additional_Tool_1_product_Spec", "Product_Spec"."Num_Additional_Tool_1",
+	"Product_Spec"."Additional_Tool_Erp_Id_2" AS "Additional_Tool_Erp_Id_2_product_Spec","Product_Spec"."Name_Erp_Additional_Tool_2" AS "Name_Erp_Additional_Tool_2_product_Spec", "Product_Spec"."Num_Additional_Tool_2",
+	"Product_Spec"."Additional_Tool_Erp_Id_3", "Product_Spec"."Name_Erp_Additional_Tool_3", "Product_Spec"."Num_Additional_Tool_3",
+	"Product_Spec"."Sticker_Erp_Id_1", "Product_Spec"."Sticker_Name_1", "Product_Spec"."Num_Sticker_1",
+	"Product_Spec"."Sticker_Erp_Id_2", "Product_Spec"."Sticker_Name_2", "Product_Spec"."Num_Sticker_2",
+	"Product_Spec"."Sticker_Erp_Id_3", "Product_Spec"."Sticker_Name_3", "Product_Spec"."Num_Sticker_3",
+	"Additional_Package"."Additional_Tool_Erp_Id_1", "Additional_Package"."Name_Additional_Tool_1","Additional_Package"."Quantity_Additional_Tool_1",
+	"Additional_Package"."Additional_Tool_Erp_Id_2", "Additional_Package"."Name_Additional_Tool_2","Additional_Package"."Quantity_Additional_Tool_2",
+	"Package"."Rm_Pk_Id", "Package"."Erp_Id", "Package"."Name_Erp", "Package"."Erp_Id",
+	"bom"."Quantity_Display_Box", "bom"."Outer_Package",
+	"Outer"."Num_Outer", "Outer"."Outer_Id", "Outer"."Name_Erp_Outer","Outer"."Erp_Id_Outer",
+	"Outer"."Set_Per_Outer", "Outer"."Outer_Per_pallet", "Outer"."Set_Per_Pallet",
+	"Outer"."Corner_Paper_Erp_Id_1", "Outer"."Corner_Paper_Erp_Name_1", "Outer"."Corner_Num_1",
+	"Outer"."Corner_Paper_Erp_Id_2", "Outer"."Corner_Paper_Erp_Name_2", "Outer"."Corner_Num_2",
+	"Outer"."Plywood_Erp_Id", "Outer"."Plywood_Erp_Name", "Outer"."Plywood_Num",
+	"Outer"."Palete_Erp_Id", "Outer"."Palete_Erp_Name", "Outer"."Palete_Num",
+	"Outer"."Corrugate_paper_Erp_Id", "Outer"."Corrugate_paper_Erp_Name", "Outer"."Corrugate_paper_Num",
+	"Shim"."Compact_No_Modify",
+	"bom"."Data_Sheet_No",
+	"drawingfile"."unqiuename" AS "drawingfile", 
+	"productspecfile"."unqiuename" AS "productspecfile",
+	"drawingspecificfile"."unqiuename" AS "drawingspecificfile",
+	pd.*   
 
-            pd.*   
+	FROM 
+		"bom"
 
-            FROM 
-                "bom"
+	LEFT JOIN 
+		"Package" 
+	ON 
+		"bom"."Display_Box_Id" = "Package"."Rm_Pk_Id"
 
-            LEFT JOIN 
-                "Package" 
-            ON 
-                "bom"."Display_Box_Id" = "Package"."Rm_Pk_Id"
+	LEFT JOIN 
+		"Outer" 
+	ON 
+		"Outer"."Outer_Id" = "bom"."Outer_Id"
 
-            LEFT JOIN 
-                "Outer" 
-            ON 
-                "Outer"."Outer_Id" = "bom"."Outer_Id"
+	LEFT JOIN 
+		"Data_Sheet_Weight" 
+	ON 
+		"Data_Sheet_Weight"."Data_Sheet_No" = "bom"."Data_Sheet_No"
 
-            LEFT JOIN 
-                "Data_Sheet_Weight" 
-            ON 
-                "Data_Sheet_Weight"."Data_Sheet_No" = "bom"."Data_Sheet_No"
+	LEFT JOIN 
+		"Product_Spec" 
+	ON 
+		"Product_Spec"."Product_Spec_Id" = "bom"."Product_Spec_No"
 
-            LEFT JOIN 
-                "Product_Spec" 
-            ON 
-                "Product_Spec"."Product_Spec_Id" = "bom"."Product_Spec_No"
+	LEFT JOIN 
+		"Additional_Package" 
+	ON 
+		"Additional_Package"."Additional_Package_Id" = "bom"."Additional_Package_Id"
 
-            LEFT JOIN 
-                "Additional_Package" 
-            ON 
-                "Additional_Package"."Additional_Package_Id" = "bom"."Additional_Package_Id"
+	LEFT JOIN 
+		"Shim" 
+	ON 
+		"Shim"."Compact_No_Modify" = "bom"."Shim_No"
 
-            LEFT JOIN 
-                "Shim" 
-            ON 
-                "Shim"."Compact_No_Modify" = "bom"."Shim_No"
+	LEFT JOIN
+		"Drawing" 
+	ON 
+		"bom"."Drawing_No" = "Drawing"."Compact_No_Modify_Drawing"
 
-            LEFT JOIN
-                "Drawing" 
-            ON 
-                "bom"."Drawing_No" = "Drawing"."Compact_No_Modify_Drawing"
+	-- ✅ ADD THIS BLOCK ONLY
+	LEFT JOIN (
+		SELECT 
+			CONCAT('D', m.partno, '-', f.formulation, '-(', m.thickness, ')') AS partno_formulation_thickness,
 
-            -- ✅ ADD THIS BLOCK ONLY
-            LEFT JOIN (
-                SELECT 
-                    CONCAT('D', m.partno, '-', f.formulation, '-(', m.thickness, ')') AS partno_formulation_thickness,
+			MAX(CASE WHEN o.piece_order = 'D-1' THEN f.formulation END) AS "formulation D-1",
+			MAX(CASE WHEN o.piece_order = 'D-1' THEN f.grade_f END)     AS "grade_f D-1",
+			MAX(CASE WHEN o.piece_order = 'D-1' THEN f.weight_f END)    AS "weight_f D-1",
+			MAX(CASE WHEN o.piece_order = 'D-1' THEN f.grade_u END)     AS "grade_u D-1",
+			MAX(CASE WHEN o.piece_order = 'D-1' THEN f.weight_u END)    AS "weight_u D-1",
+			MAX(CASE WHEN o.piece_order = 'D-1' THEN o.quantity END)    AS "quantity D-1",
 
-                    MAX(CASE WHEN o.piece_order = 'D-1' THEN f.formulation END) AS "formulation D-1",
-                    MAX(CASE WHEN o.piece_order = 'D-1' THEN f.grade_f END)     AS "grade_f D-1",
-                    MAX(CASE WHEN o.piece_order = 'D-1' THEN f.weight_f END)    AS "weight_f D-1",
-                    MAX(CASE WHEN o.piece_order = 'D-1' THEN f.grade_u END)     AS "grade_u D-1",
-                    MAX(CASE WHEN o.piece_order = 'D-1' THEN f.weight_u END)    AS "weight_u D-1",
-                    MAX(CASE WHEN o.piece_order = 'D-1' THEN o.quantity END)    AS "quantity D-1",
+			MAX(CASE WHEN o.piece_order = 'D-2' THEN f.formulation END) AS "formulation D-2",
+			MAX(CASE WHEN o.piece_order = 'D-2' THEN f.grade_f END)     AS "grade_f D-2",
+			MAX(CASE WHEN o.piece_order = 'D-2' THEN f.weight_f END)    AS "weight_f D-2",
+			MAX(CASE WHEN o.piece_order = 'D-2' THEN f.grade_u END)     AS "grade_u D-2",
+			MAX(CASE WHEN o.piece_order = 'D-2' THEN f.weight_u END)    AS "weight_u D-2",
+			MAX(CASE WHEN o.piece_order = 'D-2' THEN o.quantity END)    AS "quantity D-2",
 
-                    MAX(CASE WHEN o.piece_order = 'D-2' THEN f.formulation END) AS "formulation D-2",
-                    MAX(CASE WHEN o.piece_order = 'D-2' THEN f.grade_f END)     AS "grade_f D-2",
-                    MAX(CASE WHEN o.piece_order = 'D-2' THEN f.weight_f END)    AS "weight_f D-2",
-                    MAX(CASE WHEN o.piece_order = 'D-2' THEN f.grade_u END)     AS "grade_u D-2",
-                    MAX(CASE WHEN o.piece_order = 'D-2' THEN f.weight_u END)    AS "weight_u D-2",
-                    MAX(CASE WHEN o.piece_order = 'D-2' THEN o.quantity END)    AS "quantity D-2",
+			MAX(CASE WHEN o.piece_order = 'D-3' THEN f.formulation END) AS "formulation D-3",
+			MAX(CASE WHEN o.piece_order = 'D-3' THEN f.grade_f END)     AS "grade_f D-3",
+			MAX(CASE WHEN o.piece_order = 'D-3' THEN f.weight_f END)    AS "weight_f D-3",
+			MAX(CASE WHEN o.piece_order = 'D-3' THEN f.grade_u END)     AS "grade_u D-3",
+			MAX(CASE WHEN o.piece_order = 'D-3' THEN f.weight_u END)    AS "weight_u D-3",
+			MAX(CASE WHEN o.piece_order = 'D-3' THEN o.quantity END)    AS "quantity D-3",
 
-                    MAX(CASE WHEN o.piece_order = 'D-3' THEN f.formulation END) AS "formulation D-3",
-                    MAX(CASE WHEN o.piece_order = 'D-3' THEN f.grade_f END)     AS "grade_f D-3",
-                    MAX(CASE WHEN o.piece_order = 'D-3' THEN f.weight_f END)    AS "weight_f D-3",
-                    MAX(CASE WHEN o.piece_order = 'D-3' THEN f.grade_u END)     AS "grade_u D-3",
-                    MAX(CASE WHEN o.piece_order = 'D-3' THEN f.weight_u END)    AS "weight_u D-3",
-                    MAX(CASE WHEN o.piece_order = 'D-3' THEN o.quantity END)    AS "quantity D-3",
+			MAX(CASE WHEN o.piece_order = 'D-4' THEN f.formulation END) AS "formulation D-4",
+			MAX(CASE WHEN o.piece_order = 'D-4' THEN f.grade_f END)     AS "grade_f D-4",
+			MAX(CASE WHEN o.piece_order = 'D-4' THEN f.weight_f END)    AS "weight_f D-4",
+			MAX(CASE WHEN o.piece_order = 'D-4' THEN f.grade_u END)     AS "grade_u D-4",
+			MAX(CASE WHEN o.piece_order = 'D-4' THEN f.weight_u END)    AS "weight_u D-4",
+			MAX(CASE WHEN o.piece_order = 'D-4' THEN o.quantity END)    AS "quantity D-4"
+		FROM public.datasheet_partno_grade_thickness_order o
+		LEFT JOIN datasheet_partno_mold_thickness_fomulation f
+			ON o.partno_mold_thickness_grade = f.partno_mold_thickness_fomulation
+		LEFT JOIN datasheet_partno_mold_thickness m
+			ON f.partno_mold_thickness = m.partno_mold_thickness
 
-                    MAX(CASE WHEN o.piece_order = 'D-4' THEN f.formulation END) AS "formulation D-4",
-                    MAX(CASE WHEN o.piece_order = 'D-4' THEN f.grade_f END)     AS "grade_f D-4",
-                    MAX(CASE WHEN o.piece_order = 'D-4' THEN f.weight_f END)    AS "weight_f D-4",
-                    MAX(CASE WHEN o.piece_order = 'D-4' THEN f.grade_u END)     AS "grade_u D-4",
-                    MAX(CASE WHEN o.piece_order = 'D-4' THEN f.weight_u END)    AS "weight_u D-4",
-                    MAX(CASE WHEN o.piece_order = 'D-4' THEN o.quantity END)    AS "quantity D-4"
-                FROM public.datasheet_partno_grade_thickness_order o
-                LEFT JOIN datasheet_partno_mold_thickness_fomulation f
-                    ON o.partno_mold_thickness_grade = f.partno_mold_thickness_fomulation
-                LEFT JOIN datasheet_partno_mold_thickness m
-                    ON f.partno_mold_thickness = m.partno_mold_thickness
+		GROUP BY 
+			m.partno,
+			m.thickness,
+			f.formulation
+	) pd
+	ON 
+		"bom"."Data_Sheet_No" = pd.partno_formulation_thickness
+	 LEFT JOIN 
+            "drawingfile" 
+        ON 
+            "bom"."Drawing_No" = "drawingfile"."drawing_no"
+        LEFT JOIN 
+            "drawingspecificfile" 
+        ON 
+            "bom"."Kit_Id" = "drawingspecificfile"."drawing_no"
+        LEFT JOIN 
+            "productspecfile" 
+        ON 
+            "bom"."Product_Spec_No" = "productspecfile"."productspec_no"
+	ORDER BY 
+		"bom"."id" DESC
 
-                GROUP BY 
-                    m.partno,
-                    m.thickness,
-                    f.formulation
-            ) pd
-            ON 
-                "bom"."Data_Sheet_No" = pd.partno_formulation_thickness
-
-            ORDER BY 
-                "bom"."id" DESC;
     
     `
     // try {
@@ -483,6 +497,7 @@ const Wipdisplay = async (req, res) => {
                 }, {});
         
                 return {
+                    id: item.id,
                     Production_Code:item.Production_Code,
                     Code_Fg: item.Code_Fg,
                     Num: item.Num,
@@ -1440,6 +1455,11 @@ const BomreportByid = async (req, res) => {
     //     getDatasheetBYBOMid,
     //     getSticker_attachpaper_innerboxByBOMid,
     //     getAddONByBOMid
+
+    // getAllcomponentid,
+    // getHistorylogformulationbyBOMid,
+    // getHistorylogbyBOMid
+    // getWIPByBOMid
     try {
         const headerResult = await bomReportServie.getHeaderByBOMid(id)
         const psResult = await bomReportServie.getPSByBOMid(id)
@@ -1453,6 +1473,7 @@ const BomreportByid = async (req, res) => {
         const bomList = [
             ...BPresult, ...WDresult,...Shimresult,...SDOuterresult, ...Dresult,...Sresult,...Aresult
         ]
+      
         
         const mappedData = [...bomList]
             .sort((a, b) => {
@@ -1464,8 +1485,36 @@ const BomreportByid = async (req, res) => {
                 itemNo: index + 1,
                 ...item
             }));
+          //log
 
-        // console.log("result", bomList)        
+        const allComponentid = await bomReportServie.getAllcomponentid(id)
+        // console.log("allComponentid", allComponentid)        
+
+        const getHistorylogformulationbyBOMid = await bomReportServie.getHistorylogformulationbyBOMid(allComponentid[0])
+        const getHistorylogbyBOMid = await bomReportServie.getHistorylogbyBOMid(allComponentid[0])
+        const historyLog = [
+            ...getHistorylogformulationbyBOMid,
+            ...getHistorylogbyBOMid
+        ]
+
+        const mappedHistoryLog = [...historyLog]
+        .sort((a, b) => new Date(a.action_at) - new Date(b.action_at))
+        .map((item, index) => ({
+            revNo: index + 1,
+            fieldChanged: item.column_name,
+            previousValue: item.old_value,
+            newValue: item.new_value,
+            updatedBy: item.action_by,
+            timestamp: item.action_at
+        }));
+
+        headerResult[0].revision = mappedHistoryLog.length
+        // console.log("mappedData", mappedData)    
+        // console.log("historyLog", historyLog)    
+        // console.log("mappedHistoryLog", mappedHistoryLog)    
+        //WIP
+        const WIPresult = await bomReportServie.getWIPByBOMid(id)
+        console.log("WIPresult", WIPresult)
         res.status(200).json({
             success: true,
             msg: 'ดึงข้อมูลทั้งหมดได้สำเร็จ',
@@ -1473,7 +1522,8 @@ const BomreportByid = async (req, res) => {
                 bomListData :mappedData,
                 specificationData:psResult[0],
                 headerData:headerResult[0],
-                
+                revisionHistoryData:mappedHistoryLog,
+                wipListData: WIPresult
             }
         });
 

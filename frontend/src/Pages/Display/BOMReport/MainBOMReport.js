@@ -87,35 +87,87 @@ export default function MainBOMReport() {
   // ];
 
   // 4. Revision & Approval History Object Array
-  const revisionHistoryData = [
-    { revNo: 1, fieldChanged: "Check Status", previousValue: "Wait", newValue: "Approve", updatedBy: "pmo_cpi02@asiacompact.com", timestamp: "2026-08-05 10:22:23" },
-    { revNo: 2, fieldChanged: "เบอร์", previousValue: "-", newValue: "561", updatedBy: "superadmin@compact.com", timestamp: "2026-08-28 15:50:57" },
-    { revNo: 3, fieldChanged: "Remark", previousValue: "-", newValue: "-", updatedBy: "superadmin@compact.com", timestamp: "2026-08-28 15:50:57" },
-    { revNo: 4, fieldChanged: "Production_Code", previousValue: "-", newValue: "1R08001[E]", updatedBy: "superadmin@compact.com", timestamp: "2026-08-28 15:50:57" },
-    { revNo: 5, fieldChanged: "Status", previousValue: "ประเมินราคา", newValue: "ประเมินราคา", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-09-15 13:36:34" },
-    { revNo: 6, fieldChanged: "Production_Code", previousValue: "1R08001[E]", newValue: "LENS0297-GTX-N-561MCS", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-09-15 13:36:34" },
-    { revNo: 7, fieldChanged: "Status", previousValue: "ประเมินราคา", newValue: "ประเมินราคา", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-09-15 13:43:54" },
-    { revNo: 8, fieldChanged: "รหัส ERP (Code_Fg)", previousValue: "1R08001[E]", newValue: "1R08001", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-09-18 09:31:22" },
-    { revNo: 9, fieldChanged: "Status", previousValue: "ประเมินราคา", newValue: "พร้อมจำหน่าย", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-09-18 09:31:22" },
-    { revNo: 10, fieldChanged: "รหัสการบรรจุที่ใส่อุปกรณ์เสริมเพิ่มเติมมา", previousValue: "-", newValue: "Honeycomb-Paper(0.5x100m)", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-09 15:04:06" },
-    { revNo: 11, fieldChanged: "Check Status", previousValue: "Approve", newValue: "Wait", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-09 15:14:38" },
-    { revNo: 12, fieldChanged: "Check Status", previousValue: "Wait", newValue: "Approve", updatedBy: "pmo_cpi05@asiacompact.com", timestamp: "2026-11-09 16:55:29" },
-    { revNo: 13, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
-    { revNo: 205, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
-    { revNo: 13, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
-    { revNo: 205, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
-    { revNo: 13, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
-    { revNo: 205, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
-    { revNo: 13, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
-    { revNo: 205, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
+  // const revisionHistoryData = [
+  //   { revNo: 1, fieldChanged: "Check Status", previousValue: "Wait", newValue: "Approve", updatedBy: "pmo_cpi02@asiacompact.com", timestamp: "2026-08-05 10:22:23" },
+  //   { revNo: 2, fieldChanged: "เบอร์", previousValue: "-", newValue: "561", updatedBy: "superadmin@compact.com", timestamp: "2026-08-28 15:50:57" },
+  //   { revNo: 3, fieldChanged: "Remark", previousValue: "-", newValue: "-", updatedBy: "superadmin@compact.com", timestamp: "2026-08-28 15:50:57" },
+  //   { revNo: 4, fieldChanged: "Production_Code", previousValue: "-", newValue: "1R08001[E]", updatedBy: "superadmin@compact.com", timestamp: "2026-08-28 15:50:57" },
+  //   { revNo: 5, fieldChanged: "Status", previousValue: "ประเมินราคา", newValue: "ประเมินราคา", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-09-15 13:36:34" },
+  //   { revNo: 6, fieldChanged: "Production_Code", previousValue: "1R08001[E]", newValue: "LENS0297-GTX-N-561MCS", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-09-15 13:36:34" },
+  //   { revNo: 7, fieldChanged: "Status", previousValue: "ประเมินราคา", newValue: "ประเมินราคา", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-09-15 13:43:54" },
+  //   { revNo: 8, fieldChanged: "รหัส ERP (Code_Fg)", previousValue: "1R08001[E]", newValue: "1R08001", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-09-18 09:31:22" },
+  //   { revNo: 9, fieldChanged: "Status", previousValue: "ประเมินราคา", newValue: "พร้อมจำหน่าย", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-09-18 09:31:22" },
+  //   { revNo: 10, fieldChanged: "รหัสการบรรจุที่ใส่อุปกรณ์เสริมเพิ่มเติมมา", previousValue: "-", newValue: "Honeycomb-Paper(0.5x100m)", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-09 15:04:06" },
+  //   { revNo: 11, fieldChanged: "Check Status", previousValue: "Approve", newValue: "Wait", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-09 15:14:38" },
+  //   { revNo: 12, fieldChanged: "Check Status", previousValue: "Wait", newValue: "Approve", updatedBy: "pmo_cpi05@asiacompact.com", timestamp: "2026-11-09 16:55:29" },
+  //   { revNo: 13, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
+  //   { revNo: 205, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
+  //   { revNo: 13, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
+  //   { revNo: 205, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
+  //   { revNo: 13, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
+  //   { revNo: 205, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
+  //   { revNo: 13, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
+  //   { revNo: 205, fieldChanged: "น้ำหนักรวม", previousValue: "-", newValue: "1.645", updatedBy: "ornnicha@compact-brake.com", timestamp: "2026-11-19 09:59:25" },
+  // ];
+  const simulatedWipListData = [
+    {
+      itemNo: 1,
+      erpCode: "W220201-00561-0001",
+      wipId: "WIP-PRESS",
+      description: "ขึ้นรูปอัดร้อนผ้าเบรก (Hot Pressing / Molding) BP561",
+      quantity: 4,
+    },
+    {
+      itemNo: 2,
+      erpCode: "W220201-00561-0002",
+      wipId: "WIP-CURE",
+      description: "อบความร้อนปรับโครงสร้างเนื้อผ้าเบรก (Heat Curing / Baking)",
+      quantity: 4,
+    },
+    {
+      itemNo: 3,
+      erpCode: "W220201-00561-0003",
+      wipId: "WIP-GRIND",
+      description: "เจียรหน้าผ้าเบรก เซาะร่อง I และลบมุม (Surface Grinding, Slotting & Chamfering)",
+      quantity: 4,
+    },
+    {
+      itemNo: 4,
+      erpCode: "W220201-00561-0004",
+      wipId: "WIP-SCORCH",
+      description: "เผาผิวหน้าผ้าเบรก (Scorching Treatment)",
+      quantity: 4,
+    },
+    {
+      itemNo: 5,
+      erpCode: "W220201-00561-0005",
+      wipId: "WIP-SPRAY",
+      description: "พ่นสีแดงกันสนิมแผ่นเหล็กหลัง (Red Color Spray Coating)",
+      quantity: 4,
+    },
+    {
+      itemNo: 6,
+      erpCode: "W220201-00561-0006",
+      wipId: "WIP-ASSY",
+      description: "ประกอบแผ่นชิม SP561/SP562 และ Wear Sensor (Sub-Assembly & Marking)",
+      quantity: 1,
+    },
   ];
-
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
   return (
     <BomPrintReport
       header={rowData.headerData}
       specification={rowData.specificationData}
       bomList={rowData.bomListData}
-      revisionHistory={revisionHistoryData}
+      revisionHistory={rowData.revisionHistoryData}
+      wipList={rowData.wipListData ?? simulatedWipListData}
+      // loading = {loading}
     />
   );
 }

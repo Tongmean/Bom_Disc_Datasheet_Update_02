@@ -8,6 +8,7 @@ import DetailModal from './DetailModalHome';
 import MultiPdfPrint from './MultiPdfPrint';
 import { SocketContext } from '../../Context/SocketContext';
 import { useNavigate } from 'react-router-dom';
+import { baseURLproductspec,baseURLdrawing, baseURLdrawingspecific } from '../../Ultility/ApiSetup/api';
 
 const { Option } = Select;
 
@@ -228,6 +229,7 @@ const Homepage = () => {
       headerName: 'Actions',
       field: 'actions',
       pinned: 'right',
+      minWidth: 350,
       cellRenderer: (params) => (
           <div>
               <>
@@ -243,15 +245,57 @@ const Homepage = () => {
                   >
                       D : {params.data.Check_Status || '-'}
                 </button>
-                <button
-                      class="btn btn-outline-info btn-sm"
-                      onClick={() => {
-                        navigate(`${params.data.id}`)
+                {params.data.productspecfile && (
+                        <a
+                            href={`${baseURLproductspec}/${encodeURIComponent(params.data.productspecfile)}#toolbar=0&navpanes=0&scrollbar=0`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <button
+                                className="btn btn-info btn-sm"
+                                style={{ marginRight: '5px' }}
+                            >
+                                P
+                            </button>
+                        </a>
+                    )}
 
-                      }}
-                      style={{ marginRight: '5px' }}
-                  >
-                      {'PDF'}
+                    {params.data.drawingfile && (
+                        <a
+                            href={`${baseURLdrawing}/${encodeURIComponent(params.data.drawingfile)}#toolbar=0&navpanes=0&scrollbar=0`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <button
+                                className="btn btn-success btn-sm"
+                                style={{ marginRight: '5px' }}
+                            >
+                                D
+                            </button>
+                        </a>
+                    )}
+                    {params.data.drawingspecificfile && (
+                        <a
+                            href={`${baseURLdrawingspecific}/${encodeURIComponent(params.data.drawingspecificfile)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <button
+                                className="btn btn-success btn-sm"
+                                style={{ marginRight: '5px' }}
+                            >
+                                D(S)
+                            </button>
+                        </a>
+                    )}
+                <button
+                  className="btn btn-outline-info btn-sm"
+                  onClick={() => {
+                    window.open(`bomdisplay/${params.data.id}`, '_blank', 'noopener,noreferrer');
+                  }}
+                  style={{ marginRight: '5px' }}
+                >
+                  PDF
                 </button>
               </>
           </div>

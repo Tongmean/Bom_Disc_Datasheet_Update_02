@@ -327,6 +327,7 @@ const getAddONByBOMid = async (id) => {
         return result.rows
 }
 
+
 // const bomList = [
 //     ...getBPbyBOMid,
 //     ...getWDbyBOMid,
@@ -388,6 +389,420 @@ const getHeaderByBOMid = async (id) => {
         const result = await dbconnect.query(mysql, [id]);
         return result.rows
 }
+
+///
+
+const getAllcomponentid = async (id) => {
+    const mysql =`
+    SELECT DISTINCT 
+        "bom"."id" AS bom_id,
+        "Drawing".id AS drawing_id,
+        "Shim".id AS shim_id,
+        "Product_Spec".id AS ps_id,
+        "Additional_Package".id AS add_on_id,
+        "Package".id AS package_id,
+        "Outer".id AS outer_id,
+        pd.partno_formulation_thickness,
+        "Emark".id AS emark_id
+    
+    FROM 
+        "bom"
+    
+    LEFT JOIN 
+        "Package" 
+    ON 
+        "bom"."Display_Box_Id" = "Package"."Rm_Pk_Id"
+    
+    LEFT JOIN 
+        "Outer" 
+    ON 
+        "Outer"."Outer_Id" = "bom"."Outer_Id"
+    
+    LEFT JOIN 
+        "Data_Sheet_Weight" 
+    ON 
+        "Data_Sheet_Weight"."Data_Sheet_No" = "bom"."Data_Sheet_No"
+    
+    LEFT JOIN 
+        "Product_Spec" 
+    ON 
+        "Product_Spec"."Product_Spec_Id" = "bom"."Product_Spec_No"
+    
+    LEFT JOIN 
+        "Additional_Package" 
+    ON 
+        "Additional_Package"."Additional_Package_Id" = "bom"."Additional_Package_Id"
+    
+    LEFT JOIN 
+        "Shim" 
+    ON 
+        "Shim"."Compact_No_Modify" = "bom"."Shim_No"
+    
+    LEFT JOIN
+        "Drawing" 
+    ON 
+        "bom"."Drawing_No" = "Drawing"."Compact_No_Modify_Drawing"
+    
+    -- ✅ ADD THIS BLOCK ONLY
+    LEFT JOIN (
+        SELECT 
+            CONCAT('D', m.partno, '-', f.formulation, '-(', m.thickness, ')') AS partno_formulation_thickness,
+    
+            MAX(CASE WHEN o.piece_order = 'D-1' THEN f.formulation END) AS "formulation D-1",
+            MAX(CASE WHEN o.piece_order = 'D-1' THEN f.grade_f END)     AS "grade_f D-1",
+            MAX(CASE WHEN o.piece_order = 'D-1' THEN f.weight_f END)    AS "weight_f D-1",
+            MAX(CASE WHEN o.piece_order = 'D-1' THEN f.grade_u END)     AS "grade_u D-1",
+            MAX(CASE WHEN o.piece_order = 'D-1' THEN f.weight_u END)    AS "weight_u D-1",
+            MAX(CASE WHEN o.piece_order = 'D-1' THEN o.quantity END)    AS "quantity D-1",
+    
+            MAX(CASE WHEN o.piece_order = 'D-2' THEN f.formulation END) AS "formulation D-2",
+            MAX(CASE WHEN o.piece_order = 'D-2' THEN f.grade_f END)     AS "grade_f D-2",
+            MAX(CASE WHEN o.piece_order = 'D-2' THEN f.weight_f END)    AS "weight_f D-2",
+            MAX(CASE WHEN o.piece_order = 'D-2' THEN f.grade_u END)     AS "grade_u D-2",
+            MAX(CASE WHEN o.piece_order = 'D-2' THEN f.weight_u END)    AS "weight_u D-2",
+            MAX(CASE WHEN o.piece_order = 'D-2' THEN o.quantity END)    AS "quantity D-2",
+    
+            MAX(CASE WHEN o.piece_order = 'D-3' THEN f.formulation END) AS "formulation D-3",
+            MAX(CASE WHEN o.piece_order = 'D-3' THEN f.grade_f END)     AS "grade_f D-3",
+            MAX(CASE WHEN o.piece_order = 'D-3' THEN f.weight_f END)    AS "weight_f D-3",
+            MAX(CASE WHEN o.piece_order = 'D-3' THEN f.grade_u END)     AS "grade_u D-3",
+            MAX(CASE WHEN o.piece_order = 'D-3' THEN f.weight_u END)    AS "weight_u D-3",
+            MAX(CASE WHEN o.piece_order = 'D-3' THEN o.quantity END)    AS "quantity D-3",
+    
+            MAX(CASE WHEN o.piece_order = 'D-4' THEN f.formulation END) AS "formulation D-4",
+            MAX(CASE WHEN o.piece_order = 'D-4' THEN f.grade_f END)     AS "grade_f D-4",
+            MAX(CASE WHEN o.piece_order = 'D-4' THEN f.weight_f END)    AS "weight_f D-4",
+            MAX(CASE WHEN o.piece_order = 'D-4' THEN f.grade_u END)     AS "grade_u D-4",
+            MAX(CASE WHEN o.piece_order = 'D-4' THEN f.weight_u END)    AS "weight_u D-4",
+            MAX(CASE WHEN o.piece_order = 'D-4' THEN o.quantity END)    AS "quantity D-4"
+        FROM public.datasheet_partno_grade_thickness_order o
+        LEFT JOIN datasheet_partno_mold_thickness_fomulation f
+            ON o.partno_mold_thickness_grade = f.partno_mold_thickness_fomulation
+        LEFT JOIN datasheet_partno_mold_thickness m
+            ON f.partno_mold_thickness = m.partno_mold_thickness
+    
+        GROUP BY 
+            m.partno,
+            m.thickness,
+            f.formulation
+    ) pd
+    ON 
+        "bom"."Data_Sheet_No" = pd.partno_formulation_thickness
+    LEFT JOIN 
+        "Emark" 
+    ON 
+        "bom"."Emark_Id" = "Emark"."Emark_Id"
+    WHERE "bom"."id" = $1
+    ORDER BY 
+        "bom"."id" DESC
+
+    `
+    const result = await dbconnect.query(mysql, [id]);
+    return result.rows
+}
+// const getHistorylogbyBOMid = async (payload) => {
+//     const bomLog = await dbconnect.query(`SELECT * FROM update_log WHERE record_id = $1 AND table_name = 'bom'`, [payload.bom_id]);
+//     const packageLog = await dbconnect.query(`SELECT * FROM update_log WHERE record_id = $1 AND table_name = 'Package'`, [payload.package_id]);
+//     const outerLog = await dbconnect.query(`SELECT * FROM update_log WHERE record_id = $1 AND table_name = 'Outer'`, [payload.outer_id]);
+//     const AddonLog = await dbconnect.query(`SELECT * FROM update_log WHERE record_id = $1 AND table_name = 'Additional_Package'`, [payload.add_on_id]);
+//     const shimLog = await dbconnect.query(`SELECT * FROM update_log WHERE record_id = $1 AND table_name = 'Shim'`, [payload.shim_id]);
+//     const drawingLog = await dbconnect.query(`SELECT * FROM update_log WHERE record_id = $1 AND table_name = 'Drawing'`, [payload.drawing_id]);
+//     const psLog = await dbconnect.query(`SELECT * FROM update_log WHERE record_id = $1 AND table_name = 'Product_Spec'`, [payload.ps_id]);
+//     const emarkLog = await dbconnect.query(`SELECT * FROM update_log WHERE record_id = $1 AND table_name = 'Emark' AND column_name != 'path' `, [emark_id]);
+
+
+//     const result = [
+//         ...bomLog.rows,
+//         ...packageLog.rows,
+//         ...outerLog.rows,
+//         ...AddonLog.rows,
+//         ...shimLog.rows,
+//         ...drawingLog.rows,
+//         ...psLog.rows,
+//         ...emarkLog.rows
+//     ];
+
+    
+//     return result
+// }
+
+// const getHistorylogformulationbyBOMid = async (payload) => {
+//     const mysql = `
+//         SELECT
+//             o.partno_grade_thickness_picece_order,
+//             o.partno_mold_thickness_grade,
+//             f.partno_mold_thickness_fomulation,
+//             m.partno_mold_thickness
+//             -- Add only the specific columns your application needs
+//         FROM public.datasheet_partno_grade_thickness_order AS o
+//         LEFT JOIN public.datasheet_partno_mold_thickness_fomulation AS f
+//             ON o.partno_mold_thickness_grade = f.partno_mold_thickness_fomulation -- Confirm key match
+//         LEFT JOIN public.datasheet_partno_mold_thickness AS m
+//             ON f.partno_mold_thickness = m.partno_mold_thickness
+//         WHERE o.partno_grade_thickness_picece_order ILIKE $1
+//         ORDER BY o.partno_grade_thickness_picece_order
+//     `
+//     console.log("payload", payload)
+//     const Dresult = await dbconnect.query(mysql, [payload.partno_formulation_thickness]).rows;
+
+
+//     const result = [];
+//     for (const item of Dresult) {
+//         const formulationLog = await dbconnect.query(
+//             `SELECT * FROM update_log WHERE record_id = $1 AND table_name = 'partno_mold_thickness_formulation'`,
+//             [item.partno_mold_thickness_fomulation]
+//         );
+//         const rows = formulationLog.rows ?? formulationLog;
+//         result.push(...rows);
+//     }
+
+//     return result
+// }
+
+
+const getHistorylogformulationbyBOMid = async (payload) => {
+    const mysql = `
+        SELECT
+            o.partno_grade_thickness_picece_order,
+            o.partno_mold_thickness_grade,
+            f.partno_mold_thickness_fomulation,
+            m.partno_mold_thickness
+        FROM public.datasheet_partno_grade_thickness_order AS o
+        LEFT JOIN public.datasheet_partno_mold_thickness_fomulation AS f
+            ON o.partno_mold_thickness_grade = f.partno_mold_thickness_fomulation
+        LEFT JOIN public.datasheet_partno_mold_thickness AS m
+            ON f.partno_mold_thickness = m.partno_mold_thickness
+        WHERE o.partno_grade_thickness_picece_order ILIKE $1
+        ORDER BY o.partno_grade_thickness_picece_order
+    `;
+
+    const Dresult = await dbconnect.query(mysql, [payload.partno_formulation_thickness]);
+    const dRows = Dresult.rows ?? Dresult;
+
+    // Deduplicate non-null formulation IDs to avoid redundant queries
+    const formulationIds = [
+        ...new Set(
+            dRows
+                .map((item) => item.partno_mold_thickness_fomulation)
+                .filter(Boolean)
+        ),
+    ];
+
+    if (formulationIds.length === 0) return [];
+
+    // Fetch all matching logs in one query instead of querying inside a loop
+    const formulationLog = await dbconnect.query(
+        `SELECT * FROM update_log WHERE record_id = ANY($1) AND table_name = 'partno_mold_thickness_formulation'`,
+        [formulationIds]
+    );
+
+    return formulationLog.rows ?? formulationLog;
+};
+
+
+const getHistorylogbyBOMid = async (payload = {}) => {
+    const targets = [
+      { id: payload.bom_id, table: 'bom' },
+      { id: payload.package_id, table: 'Package' },
+      { id: payload.outer_id, table: 'Outer' },
+      { id: payload.add_on_id, table: 'Additional_Package' },
+      { id: payload.shim_id, table: 'Shim' },
+      { id: payload.drawing_id, table: 'Drawing' },
+      { id: payload.ps_id, table: 'Product_Spec' },
+      { id: payload.emark_id, table: 'Emark', extraCondition: "AND column_name != 'path'" },
+    ];
+  
+    const queries = targets
+      .filter(({ id }) => id != null)
+      .map(({ id, table, extraCondition = '' }) =>
+        dbconnect.query(
+          `SELECT * FROM update_log WHERE record_id = $1 AND table_name = $2 ${extraCondition}`,
+          [id, table]
+        )
+      );
+  
+    const results = await Promise.all(queries);
+    return results.flatMap((res) => res.rows);
+};
+
+
+
+///WIP
+const getWIPByBOMid = async (id) => {
+    const mapToWIPs = (array) => {
+        return array.map(item => {
+            const pads = [
+                { Id_BP: item.Id_BP1, Thickness: item.Thickness_Pad1, Quantity: item.Quantity_BP1 },
+                { Id_BP: item.Id_BP2, Thickness: item.Thickness_Pad2, Quantity: item.Quantity_BP2 },
+                { Id_BP: item.Id_BP3, Thickness: item.Thickness_Pad3, Quantity: item.Quantity_BP3 },
+                { Id_BP: item.Id_BP4, Thickness: item.Thickness_Pad4, Quantity: item.Quantity_BP4 }
+            ];
+    
+            const uniqueThicknesses = [...new Set(pads.filter(pad => pad.Thickness !== "-").map(pad => pad.Thickness))];
+    
+            // Extract text inside parentheses from Compact_No_Modify, default to 'N' if null or "-"
+            let shimText = "N";
+            if (item.Compact_No_Modify && item.Compact_No_Modify !== "-") {
+                const shimTextMatch = item.Compact_No_Modify.match(/\(([^)]+)\)/);
+                shimText = shimTextMatch ? shimTextMatch[1] : "N";
+            }
+    
+            const result = pads.reduce((acc, pad, index) => {
+                const padKey = `WIP${index + 1}`;
+                const includeThickness = uniqueThicknesses.length > 1;
+    
+                if (!pad.Id_BP?.includes("BP")) {
+                    acc[padKey] = "-";
+                    acc[`WipHP${index + 1}`] = "-";
+                    acc[`WipGRD${index + 1}`] = "-";
+                    acc[`WipPow${index + 1}`] = "-";
+                    acc[`WipTREAT${index + 1}`] = "-";
+                    acc[`WipShim${index + 1}`] = "-";
+                    acc[`WipWD${index + 1}`] = "-";
+                } else {
+                    const baseWip =
+                        pad.Thickness === "-" && pad.Id_BP?.includes("BP")
+                            ? `${pad.Id_BP}-${item.Formulation}`
+                            : (pad.Thickness === "-" || !pad.Id_BP?.includes("BP"))
+                                ? "-"
+                                : includeThickness
+                                    ? `${pad.Id_BP}(${pad.Thickness})-${item.Formulation}`
+                                    : `${pad.Id_BP}-${item.Formulation}`;
+    
+                    const suffix = `${item.Slot}${item.Chamfer}-${item.Color_Id}-${item.Scoarching_Coating_Id}`;
+                    const addWD = !item.Id_WD1 || item.Id_WD1 === "-" ? "N" : "WD";
+    
+                    acc[padKey] = baseWip;
+                    acc[`WipHP${index + 1}`] = baseWip;
+                    acc[`WipGRD${index + 1}`] = `${baseWip}-${item.Slot}${item.Chamfer}`;
+                    acc[`WipPow${index + 1}`] = `${baseWip}-${item.Slot}${item.Chamfer}-${item.Color_Id}`;
+                    acc[`WipTREAT${index + 1}`] = `${baseWip}-${suffix}`;
+                    acc[`WipShim${index + 1}`] = `${baseWip}-${suffix}-${shimText}`;
+                    acc[`WipWD${index + 1}`] = `${baseWip}-${suffix}-${shimText}-${addWD}`;
+                }
+    
+                acc[`Quantity_BP${index + 1}`] = pad.Quantity || "-";
+                return acc;
+            }, {});
+    
+            return {
+                id: item.id,
+                Production_Code:item.Production_Code,
+                Code_Fg: item.Code_Fg,
+                Num: item.Num,
+                Part_No: item.Part_No,
+                ...result
+            };
+        });
+    };
+    function pivotWipResult(wipResult) {
+        const stageOrder = ['WipHP', 'WipGRD', 'WipPow', 'WipTREAT', 'WipShim'];
+        const grouped = new Map();
+      
+        for (const row of wipResult) {
+          // Detect all Quantity_BP{n} slots dynamically (e.g., 1, 2, 3, 4...)
+          const slotIndices = Object.keys(row)
+            .filter((key) => /^Quantity_BP\d+$/.test(key))
+            .map((key) => Number(key.replace('Quantity_BP', '')))
+            .sort((a, b) => a - b);
+      
+          for (const idx of slotIndices) {
+            const rawQty = row[`Quantity_BP${idx}`];
+            if (!rawQty || rawQty === '-') continue;
+      
+            const qty = Number(rawQty);
+            if (Number.isNaN(qty)) continue;
+      
+            for (const stage of stageOrder) {
+              const erpCode = row[`${stage}${idx}`];
+              if (!erpCode || erpCode === '-') continue;
+      
+              if (!grouped.has(erpCode)) {
+                grouped.set(erpCode, { erpCode, stage, quantity: 0 });
+              }
+              grouped.get(erpCode).quantity += qty;
+            }
+          }
+        }
+      
+        // Order by HP -> GRD -> Pow -> TREAT -> Shim, then erpCode ASC
+        const sorted = Array.from(grouped.values()).sort((a, b) => {
+          const stageDiff = stageOrder.indexOf(a.stage) - stageOrder.indexOf(b.stage);
+          if (stageDiff !== 0) return stageDiff;
+          return a.erpCode.localeCompare(b.erpCode);
+        });
+      
+        // Running wipId ASC per stage and itemNo starting at 1
+        const stageCounters = Object.fromEntries(stageOrder.map((s) => [s, 0]));
+      
+        return sorted.map((item, index) => {
+          stageCounters[item.stage] += 1;
+          return {
+            itemNo: index + 1,
+            erpCode: item.erpCode,
+            wipId: `${item.stage}${stageCounters[item.stage]}`,
+            description: `งานกึ่ง ${item.erpCode}`,
+            quantity: item.quantity,
+          };
+        });
+      }
+    const sqlCommand = 
+    `
+    SELECT DISTINCT 
+        "bom"."id",
+        "bom"."Code_Fg", 
+        "bom"."Production_Code",
+        "bom"."Num",
+        "bom"."Part_No",
+
+        -- ✅ Extract formulation from Data_Sheet_No
+        SPLIT_PART("bom"."Data_Sheet_No", '-', 2) AS "Formulation",
+
+        "Drawing"."Id_BP1", "Drawing"."Quantity_BP1", "Drawing"."Thickness_Pad1",
+        "Drawing"."Id_BP2", "Drawing"."Quantity_BP2", "Drawing"."Thickness_Pad2",
+        "Drawing"."Id_BP3", "Drawing"."Quantity_BP3", "Drawing"."Thickness_Pad3",
+        "Drawing"."Id_BP4", "Drawing"."Quantity_BP4", "Drawing"."Thickness_Pad4",
+
+        "Product_Spec"."Slot", 
+        "Product_Spec"."Chamfer", 
+        "Product_Spec"."Color_Id", 
+        "Product_Spec"."Coating", 
+        "Product_Spec"."Scoarching", 
+        "Product_Spec"."Scoarching_Coating_Id",
+
+        "Shim"."Compact_No_Modify",
+        "Drawing"."Id_WD1",
+        "Drawing"."Id_WD2",
+        "Drawing"."Id_WD3"
+
+    FROM "bom"
+
+    LEFT JOIN "Product_Spec" 
+        ON "Product_Spec"."Product_Spec_Id" = "bom"."Product_Spec_No"
+
+    LEFT JOIN "Drawing" 
+        ON "bom"."Drawing_No" = "Drawing"."Compact_No_Modify_Drawing"
+
+    LEFT JOIN "Shim" 
+        ON "bom"."Shim_No" = "Shim"."Compact_No_Modify"
+    WHERE "bom"."id" = $1
+    ORDER BY "bom"."id" DESC;
+    `
+
+
+    const result = await dbconnect.query(sqlCommand, [id]);
+    const WipmappedReult = mapToWIPs(result.rows)
+    const output = pivotWipResult(WipmappedReult)
+    return output
+}
+
+
+    
+
+
+    
+    
+
 module.exports = {
     getHeaderByBOMid,
     getPSByBOMid,
@@ -398,6 +813,12 @@ module.exports = {
     getSDouterByBOMid,
     getDatasheetBYBOMid,
     getSticker_attachpaper_innerboxByBOMid,
-    getAddONByBOMid
+    getAddONByBOMid,
+    //
+    getAllcomponentid,
+    getHistorylogformulationbyBOMid,
+    getHistorylogbyBOMid,
+    //
+    getWIPByBOMid
 
 };
