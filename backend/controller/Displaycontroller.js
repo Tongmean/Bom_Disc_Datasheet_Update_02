@@ -1,6 +1,7 @@
 const dbconnect = require('../middleware/Dbconnect');
 
 const bomReportServie = require('../services/BOMReportservice')
+const stdboxService = require('../services/stdBoxreportService')
 
 const Homedisplay = async (req, res) => {
    
@@ -1536,6 +1537,39 @@ const BomreportByid = async (req, res) => {
         });
     }
 };
+const Stdboxreport = async (req, res) => {
+    // const id =req.params.id
+    try {
+        const Result = await stdboxService.getStdboxBypartno()
+        // console.log("Result", Result)
+        Result.uniqueCodes.push("weight")
+        res.status(200).json({
+            success: true,
+            msg: 'ดึงข้อมูลทั้งหมดได้สำเร็จ',
+            data: {
+                headerData:{
+                    title: "PACKING STANDARD (INNER BOX)",
+                    subtitle: "Disc Brake — Packaging Specification & Revision Control Sheet",
+                    docNo: "####",
+                    revision: 1,
+                    productLine: "Disc Brake",
+                    channel: "Domestic",
+                    fixedColumnOrder: Result.uniqueCodes
+                },
+                detailRows: Result.joined
+                
+            }
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+        success: false,
+        msg: 'มีปัญหาเกิดขึ้นระหว่างการดึงข้อมูล',
+        error: error.message
+        });
+    }
+};
 
 
 module.exports = {
@@ -1550,7 +1584,8 @@ module.exports = {
     datasheetdisplaydweight,
     SD_Packagingdisplay,
 
-    BomreportByid
+    BomreportByid,
+    Stdboxreport
 
 }
 

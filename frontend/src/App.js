@@ -150,6 +150,10 @@ import CreatepartnoGradethickness from './Pages/D_partno_grade_thickness/Createp
 import UpdatepartnoGradethickness  from './Pages/D_partno_grade_thickness/UpdatepartnoGradethickness'
 
 import GlobalUpdateAlert from './Components/GlobalUpdateAlert';
+
+
+import Mainprint from './Pages/STDBOX/Mainprint';
+import MainPrint from './Pages/STDBOX/Temple/MainPrint';
 const { Content } = Layout;
 
 const App = () => {
@@ -376,7 +380,12 @@ const App = () => {
                 <Route path="/createcomponentpart" element={<CreateMaterial />} />
                 <Route path="/componentpart/:id" element={<UpdateMaterial />} />
               </Route> */}
-
+              
+              <Route element={<ProtectedRoute allowedRoles={['admin']} allowedPermissions={['componentpart']}/>}>
+                {/* <Route path="/creatempoint" element={<CreateMpoint />} /> */}
+                <Route path="/stdbox/templete/:id" element={<Mainprint />} />
+                <Route path="/stdbox/templete/all" element={<MainPrint />} />
+              </Route>
 
             </Routes>
           </Content>

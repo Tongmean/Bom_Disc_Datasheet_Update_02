@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const {BomreportByid,SD_Packagingdisplay, datasheetdisplaydweight, datasheetdisplaybypartno, Wiptostoredisplay, Homedisplay, Wipdisplay, Qcdisplay, Saledisplay, componentdisplay, datasheetdisplay } =  require("../controller/Displaycontroller");
+const {Stdboxreport, BomreportByid,SD_Packagingdisplay, datasheetdisplaydweight, datasheetdisplaybypartno, Wiptostoredisplay, Homedisplay, Wipdisplay, Qcdisplay, Saledisplay, componentdisplay, datasheetdisplay } =  require("../controller/Displaycontroller");
 
 router.get('/home', Homedisplay);
+router.get('/stdbox', Stdboxreport);
 router.get('/home/:id', BomreportByid);
 router.get('/wip', Wipdisplay);
 router.get('/sdPakage', SD_Packagingdisplay);
