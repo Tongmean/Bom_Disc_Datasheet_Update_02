@@ -1574,13 +1574,13 @@ const StdboxreportBypartno = async (req, res) => {
     const id =req.params.id
     try {
         const Result = await stdboxService.getStdboxBypartno(id)
-        console.log("Result", Result)
+        // console.log("Result", Result)
         res.status(200).json({
             success: true,
             msg: 'ดึงข้อมูลทั้งหมดได้สำเร็จ',
             data: {
                 headerData:Result.headerData,
-                detailRows: Result.componentListData
+                componentListData: Result.componentListData
                 
             }
         });

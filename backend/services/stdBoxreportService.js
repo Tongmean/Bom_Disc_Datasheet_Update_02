@@ -67,17 +67,18 @@ const getStdboxBypartno = async (id) => {
         SELECT * FROM public.std_box_code
         WHERE partno = $1
     `, [id]);
-    
-    const resultHeadermapping = resultHeader.map(row => ({
+    console.log('resultHeader', resultHeader.rows)
+    const resultHeadermapping = (resultHeader.rows).map(row => ({
         docNo: `#${row.partno}`,
         partNo: row.partno,
         unitWeight: row.weight,
-        approvalStatus:status,
+        productLine: "Disc Brake",
+        approvalStatus:row.status,
         createdDate: row.create_at,
-        create_by: row.create_by,
+        createdBy: row.create_by,
         logoUrl: "https://www.compact-brake.com/images/LOGO_COMPACT-03%207.png"
     }));
-    const resultDetailmapping = resultDetail.map(row => ({
+    const resultDetailmapping = (resultDetail.rows).map(row => ({
         codeBox: row.code,
         size: row.size,
         qty: row.quantity,

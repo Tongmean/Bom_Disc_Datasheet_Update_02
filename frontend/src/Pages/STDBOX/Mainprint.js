@@ -1,5 +1,8 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import PackingStandardPrint from "./PackingStandardPrint";
+import { fetchstdboxBypartno } from '../../Ultility/Displayapi';
+import { Select, Button, Spin } from 'antd'; // Import Ant Design components
+import { useNavigate, useParams } from 'react-router-dom';
 
 // =========================================================
 // RAW DATA SEPARATED INTO 3 PARTS
@@ -69,10 +72,35 @@ const revisionData = [
 // MAIN COMPONENT
 // =========================================================
 export default function Mainprint() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [Row, setRowData] = useState({});
+  const { id } = useParams();
+  const load = async () => {
+    try {
+      const Data = (await fetchstdboxBypartno(id)).data;
+      console.log('Data',Data)
+
+      // setRowData(Data);
+   
+      setRowData(Data)
+      // console.log("rowData", rowData)
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  //Initial Fetch first open
+  useEffect(() => {
+    load();
+  }, []);
+
   return (
     <PackingStandardPrint
-      header={headerData}
-      components={componentListData}
+      header={Row.headerData}
+      components={Row.componentListData}
       revisions={revisionData}
     />
   );
