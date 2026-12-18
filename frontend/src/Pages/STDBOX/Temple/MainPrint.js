@@ -1,25 +1,36 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import PrintDetail from "./PrintDetail";
+import { fetchstdbox } from '../../../Ultility/Displayapi';
+import { Select, Button, Spin } from 'antd'; // Import Ant Design components
+
+// fetchstdbox
+
 
 const MainPrint = () => {
-  // 1. Header Metadata
-  const [headerData] = useState({
-    title: "PACKING STANDARD (INNER BOX)",
-    subtitle: "Disc Brake — Packaging Specification & Revision Control Sheet",
-    docNo: "####",
-    revision: 1,
-    productLine: "Disc Brake",
-    channel: "Domestic",
-    fixedColumnOrder: ["MX", "MXX", "MK", "XBX", "XBX2", "XBX3", "XBX4", "XBX5", "XBX66", "XBX77", "XBX88", "XBX64", "XBX95"],
-  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+   // 1. Header Metadata
+  //  const [headerData] = useState({
+  //   title: "PACKING STANDARD (INNER BOX)",
+  //   subtitle: "Disc Brake — Packaging Specification & Revision Control Sheet",
+  //   docNo: "####",
+  //   revision: 1,
+  //   productLine: "Disc Brake",
+  //   channel: "Domestic",
+  //   fixedColumnOrder: ["MX", "MXX", "MK", "XBX", "XBX2", "XBX3", "XBX4", "XBX5", "XBX66", "XBX77", "XBX88", "XBX64", "XBX95"],
+  // });
+
+  // // 2. Raw Array Objects for Pivot Table (includes partNo + dynamic columns)
+  // const [detailRows] = useState([
+  //   { partNo: 100, MX: 224, MK: 1 , MXX: 220},
+  //   { partNo: 200, MX: 224, MXX: 220, MK: 1 },
+  //   { partNo: 120, MX: 224, MXX: 220, MK: 1 },
+
+  // ]);
+   const [headerData, setheaderData] = useState({});
 
   // 2. Raw Array Objects for Pivot Table (includes partNo + dynamic columns)
-  const [detailRows] = useState([
-    { partNo: 100, MX: 224, MK: 1 , MXX: 220},
-    { partNo: 200, MX: 224, MXX: 220, MK: 1 },
-    { partNo: 120, MX: 224, MXX: 220, MK: 1 },
-
-  ]);
+  const [detailRows, setdetailRows] = useState([]);
 
   // 3. Revision & Approval History Data
   const [revisions] = useState([
@@ -31,6 +42,34 @@ const MainPrint = () => {
       timestamp: "2026-08-05 10:22:23",
     },
   ]);
+  const load = async () => {
+    try {
+      const Data = (await fetchstdbox()).data;
+      // console.log('Data',Data)
+
+      // setRowData(Data);
+      setheaderData(Data.headerData);
+      setdetailRows(Data.detailRows);
+      // console.log("rowData", rowData)
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  //Initial Fetch first open
+  useEffect(() => {
+    load();
+  }, []);
+
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
 
   return (
     <div

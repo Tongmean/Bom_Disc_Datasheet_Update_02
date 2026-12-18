@@ -1,16 +1,16 @@
 const dbconnect = require('../middleware/Dbconnect');
 
-const getStdboxBypartno = async (id) => {
+const getStdbox = async (id) => {
     function pivotByPartNo(data) {
         const grouped = new Map();
       
         for (let i = 0; i < data.length; i++) {
-          const { patNo, code, size_qty } = data[i];
+          const { partNo, code, size_qty } = data[i];
       
-          let row = grouped.get(patNo);
+          let row = grouped.get(partNo);
           if (!row) {
-            row = { patNo };
-            grouped.set(patNo, row);
+            row = { partNo };
+            grouped.set(partNo, row);
           }
       
           row[code] = size_qty;
@@ -24,7 +24,7 @@ const getStdboxBypartno = async (id) => {
     ///
     const mysql =`
         SELECT 
-            partno AS "patNo",
+            partno AS "partNo",
             code,
             CONCAT(size, '*', quantity) AS size_qty
         FROM public.std_box_code
@@ -44,7 +44,7 @@ const getStdboxBypartno = async (id) => {
     // 2. Left join onto the main array (O(n))
     const joined = pivotedData.map((item) => ({
         ...item,
-        weight: weightMap.get(item.patNo) ?? null,
+        weight: weightMap.get(item.partNo) ?? null,
     }));
     const uniqueCodes = [...new Set((resultPartnocode.rows).map(item => item.code))];
     // console.log("joined", joined);
@@ -54,6 +54,46 @@ const getStdboxBypartno = async (id) => {
     };
 }
 
+
+const getStdboxBypartno = async (id) => {
+
+    const resultHeader = await dbconnect.query(
+        `
+        SELECT * FROM public.std_box
+        WHERE partno = $1
+    `, [id]);
+    const resultDetail = await dbconnect.query(
+    `
+        SELECT * FROM public.std_box_code
+        WHERE partno = $1
+    `, [id]);
+    
+    const resultHeadermapping = resultHeader.map(row => ({
+        docNo: `#${row.partno}`,
+        partNo: row.partno,
+        unitWeight: row.weight,
+        approvalStatus:status,
+        createdDate: row.create_at,
+        create_by: row.create_by,
+        logoUrl: "https://www.compact-brake.com/images/LOGO_COMPACT-03%207.png"
+    }));
+    const resultDetailmapping = resultDetail.map(row => ({
+        codeBox: row.code,
+        size: row.size,
+        qty: row.quantity,
+        remarks: `-`
+    }))
+        // console.log('resultHeader', resultHeader.rows)
+        // console.log('resultDetail', resultDetail.rows)  
+        return {
+                
+                headerData: resultHeadermapping[0],
+                componentListData: resultDetailmapping
+        }
+}
+
+
 module.exports = {
-    getStdboxBypartno
+    getStdboxBypartno,
+    getStdbox
 }

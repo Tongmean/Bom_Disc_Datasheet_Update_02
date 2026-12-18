@@ -1540,7 +1540,7 @@ const BomreportByid = async (req, res) => {
 const Stdboxreport = async (req, res) => {
     // const id =req.params.id
     try {
-        const Result = await stdboxService.getStdboxBypartno()
+        const Result = await stdboxService.getStdbox()
         // console.log("Result", Result)
         Result.uniqueCodes.push("weight")
         res.status(200).json({
@@ -1570,6 +1570,30 @@ const Stdboxreport = async (req, res) => {
         });
     }
 };
+const StdboxreportBypartno = async (req, res) => {
+    const id =req.params.id
+    try {
+        const Result = await stdboxService.getStdboxBypartno(id)
+        console.log("Result", Result)
+        res.status(200).json({
+            success: true,
+            msg: 'ดึงข้อมูลทั้งหมดได้สำเร็จ',
+            data: {
+                headerData:Result.headerData,
+                detailRows: Result.componentListData
+                
+            }
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+        success: false,
+        msg: 'มีปัญหาเกิดขึ้นระหว่างการดึงข้อมูล',
+        error: error.message
+        });
+    }
+};
 
 
 module.exports = {
@@ -1583,7 +1607,7 @@ module.exports = {
     datasheetdisplaybypartno,
     datasheetdisplaydweight,
     SD_Packagingdisplay,
-
+    StdboxreportBypartno,
     BomreportByid,
     Stdboxreport
 
