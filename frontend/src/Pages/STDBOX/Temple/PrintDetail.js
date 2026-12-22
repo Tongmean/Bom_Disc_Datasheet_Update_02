@@ -34,21 +34,15 @@ const PrintDetail = ({
     return Array.from(keySet);
   }, [detailRows, fixedColumnOrder]);
 
-//   // Sum all partNo values across detailRows
-//   const totalSummarySum = useMemo(() => {
-//     return detailRows.reduce((acc, row) => {
-//       const val = Number(row?.partNo);
-//       return acc + (Number.isFinite(val) ? val : 0);
-//     }, 0);
-//   }, [detailRows]);
   // Count rows with a valid partNo value across detailRows
-    const totalSummarySum = useMemo(() => {
-        return detailRows.reduce((acc, row) => {
-        const val = row?.partNo;
-        const isValid = val !== null && val !== undefined && String(val).trim() !== '';
-        return acc + (isValid ? 1 : 0);
-        }, 0);
-    }, [detailRows]);
+  const totalSummarySum = useMemo(() => {
+    return detailRows.reduce((acc, row) => {
+      const val = row?.partNo;
+      const isValid =
+        val !== null && val !== undefined && String(val).trim() !== "";
+      return acc + (isValid ? 1 : 0);
+    }, 0);
+  }, [detailRows]);
 
   return (
     <div id="printable-area" className="print-wrapper">
@@ -185,9 +179,10 @@ const PrintDetail = ({
         <header className="section-block">
           <table className="spec-table">
             <tbody>
+              {/* Row 1: Logo (rowSpan 3) | Title/Subtitle (rowSpan 3) | Ref. */}
               <tr>
                 <td
-                  rowSpan={2}
+                  rowSpan={3}
                   style={{
                     width: "210px",
                     textAlign: "center",
@@ -199,22 +194,41 @@ const PrintDetail = ({
                     <img
                       src={logo}
                       alt="Company Logo"
-                      style={{ maxHeight: "44px", maxWidth: "195px", objectFit: "contain" }}
+                      style={{
+                        maxHeight: "44px",
+                        maxWidth: "195px",
+                        objectFit: "contain",
+                      }}
                     />
                   )}
                 </td>
 
                 <td
+                  rowSpan={3}
                   style={{
                     textAlign: "center",
-                    fontSize: "14.5pt",
-                    fontWeight: 700,
-                    color: "#023873",
-                    borderBottom: "none",
-                    paddingBottom: "2px",
+                    verticalAlign: "middle",
+                    padding: "6px 10px",
                   }}
                 >
-                  {title}
+                  <div
+                    style={{
+                      fontSize: "14.5pt",
+                      fontWeight: 700,
+                      color: "#023873",
+                      marginBottom: "3px",
+                    }}
+                  >
+                    {title}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "9pt",
+                      color: "#475569",
+                    }}
+                  >
+                    {subtitle}
+                  </div>
                 </td>
 
                 <td
@@ -226,11 +240,36 @@ const PrintDetail = ({
                     fontSize: "9.5pt",
                   }}
                 >
-                  Doc No.
+                  Ref.
                 </td>
                 <td
                   style={{
                     width: "135px",
+                    backgroundColor: "#eff6ff",
+                    color: "#034e9c",
+                    fontWeight: 700,
+                    fontSize: "10pt",
+                    textAlign: "center",
+                  }}
+                >
+                  XXXX-XXXX
+                </td>
+              </tr>
+
+              {/* Row 2: Doc No. */}
+              <tr>
+                <td
+                  style={{
+                    backgroundColor: "#f1f5f9",
+                    color: "#475569",
+                    fontWeight: 700,
+                    fontSize: "9.5pt",
+                  }}
+                >
+                  Doc No.
+                </td>
+                <td
+                  style={{
                     backgroundColor: "#eff6ff",
                     color: "#034e9c",
                     fontWeight: 700,
@@ -242,20 +281,8 @@ const PrintDetail = ({
                 </td>
               </tr>
 
+              {/* Row 3: Revision */}
               <tr>
-                <td
-                  style={{
-                    textAlign: "center",
-                    fontSize: "9pt",
-                    color: "#475569",
-                    borderTop: "none",
-                    paddingTop: "2px",
-                    verticalAlign: "top",
-                  }}
-                >
-                  {subtitle}
-                </td>
-
                 <td
                   style={{
                     backgroundColor: "#f1f5f9",
@@ -271,7 +298,7 @@ const PrintDetail = ({
                     backgroundColor: "#eff6ff",
                     color: "#034e9c",
                     fontWeight: 700,
-                    fontSize: "10.5pt",
+                    fontSize: "10pt",
                     textAlign: "center",
                   }}
                 >
@@ -366,15 +393,15 @@ const PrintDetail = ({
                 </td>
                 <td>{`${pivotColumns.length} Codes`}</td>
                 <td
-                    colSpan={Math.max(
-                        1,
-                        pivotColumns.length +
-                        1 -
-                        Math.max(2, Math.ceil((pivotColumns.length + 1) / 2)) -
-                        1
-                    )}
-                    >
-                    {totalSummarySum} Part No
+                  colSpan={Math.max(
+                    1,
+                    pivotColumns.length +
+                      1 -
+                      Math.max(2, Math.ceil((pivotColumns.length + 1) / 2)) -
+                      1
+                  )}
+                >
+                  {totalSummarySum} Part No
                 </td>
               </tr>
             </tbody>

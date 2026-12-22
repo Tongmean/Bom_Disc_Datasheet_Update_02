@@ -154,6 +154,9 @@ import GlobalUpdateAlert from './Components/GlobalUpdateAlert';
 
 import Mainprint from './Pages/STDBOX/Mainprint';
 import MainPrint from './Pages/STDBOX/Temple/MainPrint';
+
+
+import STDbox from './Pages/STDBOX/STDbox';
 const { Content } = Layout;
 
 const App = () => {
@@ -376,10 +379,10 @@ const App = () => {
                 <Route path="/mpoint/:id" element={<UpdateMpoint />} />
               </Route>
               <Route path="/kit" element={isAuthenticated ? <Kit /> : <Navigate to='/login' />} />
-              {/* <Route element={<ProtectedRoute allowedRoles={['admin']} allowedPermissions={['componentpart']}/>}>
-                <Route path="/createcomponentpart" element={<CreateMaterial />} />
-                <Route path="/componentpart/:id" element={<UpdateMaterial />} />
-              </Route> */}
+              <Route element={<ProtectedRoute allowedRoles={['admin']} allowedPermissions={['componentpart']}/>}>
+                <Route path="/stdbox" element={<STDbox />} />
+                {/* <Route path="/componentpart/:id" element={<UpdateMaterial />} /> */}
+              </Route>
               
               <Route element={<ProtectedRoute allowedRoles={['admin']} allowedPermissions={['componentpart']}/>}>
                 {/* <Route path="/creatempoint" element={<CreateMpoint />} /> */}

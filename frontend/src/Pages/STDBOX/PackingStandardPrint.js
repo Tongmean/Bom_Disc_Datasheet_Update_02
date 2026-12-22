@@ -87,13 +87,13 @@ const printStyles = `
     text-align: center;
     vertical-align: middle;
     padding: 4px 6px !important;
-    height: 54px;
+    height: 66px;
   }
 
   .ps-logo-img {
     display: block;
     margin: 0 auto;
-    max-height: 44px;
+    max-height: 50px;
     max-width: 135px;
     width: auto;
     height: auto;
@@ -107,19 +107,22 @@ const printStyles = `
     letter-spacing: 1px;
   }
 
-  .ps-title-cell {
+  .ps-title-block {
+    text-align: left;
+    vertical-align: middle;
+    padding: 6px 10px;
+  }
+
+  .ps-title-text {
     font-size: 14.5px;
     font-weight: 700;
     color: #034e9c;
-    text-align: left;
-    padding-left: 10px;
+    margin-bottom: 3px;
   }
 
-  .ps-subtitle-cell {
+  .ps-subtitle-text {
     font-size: 10px;
     color: #475569;
-    text-align: left;
-    padding-left: 10px;
   }
 
   .ps-meta-label {
@@ -338,7 +341,7 @@ export default function PackingStandardPrint({
           </colgroup>
           <tbody>
             <tr>
-              <td colSpan={2} rowSpan={2} className="ps-logo-cell">
+              <td colSpan={2} rowSpan={3} className="ps-logo-cell">
                 {header.logoUrl && !logoError ? (
                   <img
                     src={header.logoUrl}
@@ -350,17 +353,23 @@ export default function PackingStandardPrint({
                   <div className="ps-logo-placeholder">LOGO</div>
                 )}
               </td>
-              <td colSpan={3} className="ps-title-cell">
-                PACKING STANDARD (INNER BOX)
+              <td colSpan={3} rowSpan={3} className="ps-title-block">
+                <div className="ps-title-text">
+                  PACKING STANDARD (INNER BOX)
+                </div>
+                <div className="ps-subtitle-text">
+                  {header.productLine} — Packaging Specification & Revision
+                  Control Sheet
+                </div>
               </td>
+              <td className="ps-meta-label">Ref.</td>
+              <td className="ps-meta-value">{header.ref || "XXXX-XXXX"}</td>
+            </tr>
+            <tr>
               <td className="ps-meta-label">Doc No.</td>
               <td className="ps-meta-value">{header.docNo}</td>
             </tr>
             <tr>
-              <td colSpan={3} className="ps-subtitle-cell">
-                {header.productLine} — Packaging Specification & Revision
-                Control Sheet
-              </td>
               <td className="ps-meta-label">Revision</td>
               <td className="ps-meta-value">{header.revision}</td>
             </tr>

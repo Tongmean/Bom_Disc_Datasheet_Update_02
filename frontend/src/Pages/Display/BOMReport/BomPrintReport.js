@@ -1312,6 +1312,10 @@ export const BomPrintReport = forwardRef(function BomPrintReport(
                 <table className="bom-doc-ctrl">
                   <tbody>
                     <tr>
+                      <td className="lbl">Ref.</td>
+                      <td className="val">XXXX-XXXX</td>
+                    </tr>
+                    <tr>
                       <td className="lbl">Doc No.</td>
                       <td className="val">{displayValue(header.docNo)}</td>
                     </tr>
@@ -1417,7 +1421,7 @@ export const BomPrintReport = forwardRef(function BomPrintReport(
                     <td className="tl mono nowrap">{displayValue(erpCode)}</td>
                     <td className="tl bold">{displayValue(componentId)}</td>
                     <td className="tl">{displayValue(description)}</td>
-                    <td className="tr bold nowrap">{formatNumber(quantity, 4)}</td>
+                    <td className="tr bold nowrap">{formatNumber(quantity, 2)}</td>
                   </tr>
                 );
               })
@@ -1476,7 +1480,7 @@ export const BomPrintReport = forwardRef(function BomPrintReport(
                     <td className="tl mono nowrap">{displayValue(erpCode)}</td>
                     <td className="tl bold">{displayValue(wipId)}</td>
                     <td className="tl">{displayValue(description)}</td>
-                    <td className="tr bold nowrap">{formatNumber(quantity, 4)}</td>
+                    <td className="tr bold nowrap">{formatNumber(quantity, 2)}</td>
                   </tr>
                 );
               })

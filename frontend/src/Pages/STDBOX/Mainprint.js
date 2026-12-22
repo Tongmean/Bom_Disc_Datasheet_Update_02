@@ -79,7 +79,7 @@ export default function Mainprint() {
   const load = async () => {
     try {
       const Data = (await fetchstdboxBypartno(id)).data;
-      console.log('Data',Data)
+      // console.log('Data',Data)
 
       // setRowData(Data);
    
@@ -96,7 +96,13 @@ export default function Mainprint() {
   useEffect(() => {
     load();
   }, []);
-
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
   return (
     <PackingStandardPrint
       header={Row.headerData}

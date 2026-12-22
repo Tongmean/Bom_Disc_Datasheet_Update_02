@@ -1570,6 +1570,8 @@ const Stdboxreport = async (req, res) => {
         });
     }
 };
+
+
 const StdboxreportBypartno = async (req, res) => {
     const id =req.params.id
     try {

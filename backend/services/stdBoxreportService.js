@@ -31,21 +31,23 @@ const getStdbox = async (id) => {
     `
     const resultPartnocode = await dbconnect.query(mysql);
     const resultPartnoweight = await dbconnect.query(`SELECT * FROM public.std_box`);
-    // console.log('resultPartnoweight', resultPartnoweight.rows)
-    console.log('resultPartnocode', resultPartnocode.rows)
+    // console.log('resultPartnoweight', resultPartnoweight.rows[0])
+    // console.log('resultPartnocode', resultPartnocode.rows)
     const pivotedData = pivotByPartNo(resultPartnocode.rows);
     // console.log('pivotedData', pivotedData)
     // return result.rows
     // 1. Build a lookup map: partno -> weight (O(m))
     const weightMap = new Map(
-        resultPartnoweight.rows.map((item) => [item.partno, item.weight])
+        resultPartnoweight.rows.map((item) => [item.partno, item.weight, item.status])
     );
-    
+    // console.log('weightMap', weightMap)
     // 2. Left join onto the main array (O(n))
     const joined = pivotedData.map((item) => ({
         ...item,
         weight: weightMap.get(item.partNo) ?? null,
+        // status: weightMap.get(item.status) ?? null
     }));
+    console.log('joined', joined[0])
     const uniqueCodes = [...new Set((resultPartnocode.rows).map(item => item.code))];
     // console.log("joined", joined);
     return {
