@@ -33,23 +33,23 @@ const MainPrint = () => {
   const [detailRows, setdetailRows] = useState([]);
 
   // 3. Revision & Approval History Data
-  const [revisions] = useState([
-    {
-      fieldChanged: "Check Status",
-      previousValue: "Wait",
-      newValue: "Approve",
-      updatedBy: "pmo_cpi02@asiacompact.com",
-      timestamp: "2026-08-05 10:22:23",
-    },
-  ]);
+  const [revisions, setRevision] = useState([])
+  //   // {
+  //   //   fieldChanged: "Check Status",
+  //   //   previousValue: "Wait",
+  //   //   newValue: "Approve",
+  //   //   updatedBy: "pmo_cpi02@asiacompact.com",
+  //   //   timestamp: "2026-08-05 10:22:23",
+  //   // },
   const load = async () => {
     try {
       const Data = (await fetchstdbox()).data;
-      // console.log('Data',Data)
+      console.log('Data',Data)
 
       // setRowData(Data);
       setheaderData(Data.headerData);
       setdetailRows(Data.detailRows);
+      setRevision(Data.revisions);
       // console.log("rowData", rowData)
     } catch (err) {
       setError(err.message);

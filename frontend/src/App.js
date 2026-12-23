@@ -7,6 +7,7 @@ import { Layout } from 'antd';
 import { useAuthContext } from './Hook/useAuthContext';
 import Loginpage from "./Components/Loginpage";
 //Display
+import STDboxDisplay from './Pages/Display/Stdboxdisplay';
 import HomepageTwin from './Components/Homepage';
 import Homepage from './Pages/Display/Home';
 import Wipdisplay from './Pages/Display/Wipdisplay';
@@ -157,6 +158,10 @@ import MainPrint from './Pages/STDBOX/Temple/MainPrint';
 
 
 import STDbox from './Pages/STDBOX/STDbox';
+import PostStdbox from './Pages/STDBOX/postStdbox';
+import UpdateStdbox from './Pages/STDBOX/UpdateStdbox';
+import StdBoxExcelImport from './Pages/STDBOX/PostArraystdbox';
+
 const { Content } = Layout;
 
 const App = () => {
@@ -194,6 +199,7 @@ const App = () => {
               <Route path='/bomdisplay' element={isAuthenticated ? <Homepage /> : <Navigate to='/login' />} />
               <Route path='/bomdisplay/:id' element={isAuthenticated ? <MainBOMReport /> : <Navigate to='/login' />} />
               <Route path='/Home' element={isAuthenticated ? <HomeDescription /> : <Navigate to='/login' />} />
+              <Route path='/stdboxdisplay' element={isAuthenticated ? <STDboxDisplay /> : <Navigate to='/login' />} />
               <Route path='/wipdisplay' element={isAuthenticated ? <Wipdisplay /> : <Navigate to='/login' />} />
               <Route path='/wipprocessdisplay' element={isAuthenticated ? <Wipprocessdisplay /> : <Navigate to='/login' />} />
               <Route path='/Qcdisplay' element={isAuthenticated ? <Qcdisplay /> : <Navigate to='/login' />} />
@@ -381,13 +387,16 @@ const App = () => {
               <Route path="/kit" element={isAuthenticated ? <Kit /> : <Navigate to='/login' />} />
               <Route element={<ProtectedRoute allowedRoles={['admin']} allowedPermissions={['componentpart']}/>}>
                 <Route path="/stdbox" element={<STDbox />} />
-                {/* <Route path="/componentpart/:id" element={<UpdateMaterial />} /> */}
+                <Route path="/stdbox/create" element={<PostStdbox />} />
+                <Route path="/stdbox/updateArray" element={<UpdateStdbox />} />
+                <Route path="/stdbox/createArray" element={<StdBoxExcelImport />} />
               </Route>
               
               <Route element={<ProtectedRoute allowedRoles={['admin']} allowedPermissions={['componentpart']}/>}>
                 {/* <Route path="/creatempoint" element={<CreateMpoint />} /> */}
                 <Route path="/stdbox/templete/:id" element={<Mainprint />} />
                 <Route path="/stdbox/templete/all" element={<MainPrint />} />
+
               </Route>
 
             </Routes>

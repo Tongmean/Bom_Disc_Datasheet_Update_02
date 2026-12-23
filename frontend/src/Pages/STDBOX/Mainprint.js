@@ -79,7 +79,7 @@ export default function Mainprint() {
   const load = async () => {
     try {
       const Data = (await fetchstdboxBypartno(id)).data;
-      // console.log('Data',Data)
+      console.log('Data',Data)
 
       // setRowData(Data);
    
@@ -107,7 +107,7 @@ export default function Mainprint() {
     <PackingStandardPrint
       header={Row.headerData}
       components={Row.componentListData}
-      revisions={revisionData}
+      revisions={Row.revisionData}
     />
   );
 }

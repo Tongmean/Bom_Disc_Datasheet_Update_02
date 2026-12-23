@@ -29,9 +29,10 @@ const STDbox = () => {
     // 1. Safely destructure nested response under data1.data
     const {
         headerData: { fixedColumnOrder = [] } = {},
-        detailRows: data = [],
+        detailRowsstatus: data = [],
     } = data1?.data || {};
-
+    // console.log('fixedColumnOrder', fixedColumnOrder);
+    // console.log('data', data1);
     // 2. Dynamically build FilterForm fields from partNo + fixedColumnOrder
     const filterFields = useMemo(() => {
         const dynamicFields = fixedColumnOrder.map((colKey) => ({
@@ -61,7 +62,9 @@ const STDbox = () => {
         const handleOpenTemplate = (partNo) => {
             // Save the selected row ID before navigating away
             sessionStorage.setItem('highlightRowId', String(partNo));
-            navigate(`/stdbox/templete/${partNo}`);
+            // navigate(`/stdbox/templete/${partNo}`);
+            const url = `/stdbox/templete/${partNo}`; // Replace with your actual route
+            window.open(url, '_blank', 'noopener,noreferrer');
         };
 
         return [
@@ -84,9 +87,9 @@ const STDbox = () => {
                             type="primary"
                             onClick={() => handleOpenTemplate(params.data.partNo)}
                         >
-                            D
+                            D: {params.data.status}
                         </Button>
-                        <Button
+                        {/* <Button
                             size="small"
                             type="primary"
                             style={{
@@ -96,7 +99,7 @@ const STDbox = () => {
                             onClick={() => handleOpenTemplate(params.data.partNo)}
                         >
                             Edit
-                        </Button>
+                        </Button> */}
                     </Space>
                 ),
             },
@@ -175,10 +178,37 @@ const STDbox = () => {
                         borderColor: '#efbb54',
                     }}
                     onClick={() =>
-                        navigate('/app2/product-register/FG-Register/postSingle')
+                        navigate('/stdbox/create')
                     }
                 >
                     เพิ่มรายการ
+                </Button>
+                <Button
+                    size="small"
+                    type="primary"
+                    style={{
+                        backgroundColor: '#fcb830',
+                        borderColor: '#efbb54',
+                    }}
+                    onClick={() =>
+                        navigate('/stdbox/createArray')
+                    }
+                >
+                    เพิ่มรายการ Array
+                </Button>
+                <Button
+                    type="primary"
+                    size="small"
+
+                    onClick={() => {
+                        const ids = selectedRows.map(row => row.partNo);
+                        navigate(
+                            `/stdbox/updateArray?ids=${ids.join(",")}`
+                        );
+                    }}
+                    disabled={!selectedRows.length}
+                >
+                    Update
                 </Button>
                 <Button
                     size="small"

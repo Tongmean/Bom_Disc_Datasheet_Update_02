@@ -34,6 +34,7 @@ const Sidebar = ({ collapsed, onCollapse }) => {
       { key: '18', label: <Link to="/DatasheetWeight">รุ่น + แม่พมพ์ + ความหนา + เกรด (น้ำหนัก)</Link> },
       { key: '19', label: <Link to="/DatasheetPressure">รุ่น + แม่พมพ์ + กระบอกสูบ (แรงดัน)</Link> },
       { key: '20', label: <Link to="/sdPackage">SD-Packaging</Link> },
+      { key: '21', label: <Link to="/stdboxdisplay">SD-Display-Box</Link> },
     ]},
     { key: 'Bom', icon: <FileExcelOutlined />, label: <Link to="/productregister">Product Register</Link>},
     { key: 'Product-Spec', icon: <FileExcelOutlined />, label: 'Product Spec', children: [
@@ -75,6 +76,7 @@ const Sidebar = ({ collapsed, onCollapse }) => {
 
     { key: 'Package', icon: <ExceptionOutlined />, label: <Link to="/package">PK & RM</Link>},
 
+    { key: 'stdbox', icon: <FileExclamationOutlined />, label: <Link to="/stdbox">รูปแบบ Display Box</Link>},
     { key: 'Outer', icon: <FileExclamationOutlined />, label: <Link to="/Outer">รูปแบบ Outer</Link>},
 
     { key: 'โฟมสำเร็จรูปอุปกรณ์เสริม', icon: <FileExcelOutlined />, label: <Link to="/additionalpackage">โฟมสำเร็จรูปอุปกรณ์เสริม</Link>},
