@@ -123,6 +123,7 @@ const sellectedbomRouter = require('./routes/sellectedbomRoutes')
 const frameRouter = require('./routes/frameRoute')
 const toeyRouter = require('./routes/ToeyRoute')
 const Mpoint = require('./routes/M_PointRoute');
+const stdboxRoute = require('./routes/stdboxRoute');
 
 //D-V2
 const D_displayReport = require('./routes/Datasheet_Displayroutes') 
@@ -149,6 +150,7 @@ app.use('/api/material', requireAuth, materialRouter);
 app.use('/api/wip', requireAuth, wipRouter);
 app.use('/api/frame', frameRouter);
 app.use('/api/toey', toeyRouter);
+app.use('/api/stdbox',requireAuth, stdboxRoute);
 
 app.use('/api/mpoint',requireAuth, Mpoint);
 app.use('/api/data-sheet/machine', requireAuth, machineRouter);

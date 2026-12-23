@@ -1537,6 +1537,7 @@ const BomreportByid = async (req, res) => {
         });
     }
 };
+
 const Stdboxreport = async (req, res) => {
     // const id =req.params.id
     try {
@@ -1556,7 +1557,10 @@ const Stdboxreport = async (req, res) => {
                     channel: "Domestic",
                     fixedColumnOrder: Result.uniqueCodes
                 },
-                detailRows: Result.joined
+                detailRows: Result.joined,
+                detailRowsstatus: Result.joined,
+                revisions:Result.resultHistoryMapping,
+                resultPartnocode: Result.resultPartnocode
                 
             }
         });
@@ -1582,8 +1586,8 @@ const StdboxreportBypartno = async (req, res) => {
             msg: 'ดึงข้อมูลทั้งหมดได้สำเร็จ',
             data: {
                 headerData:Result.headerData,
-                componentListData: Result.componentListData
-                
+                componentListData: Result.componentListData,
+                revisionData:Result.resultHistoryMapping
             }
         });
 

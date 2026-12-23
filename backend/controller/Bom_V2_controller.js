@@ -73,35 +73,73 @@ const getValuebypartno = async (req, res) =>{
             ORDER BY id ASC;
         `;
          const innerboxsql = `
-            SELECT DISTINCT
-                "Drawing"."Part_No",
-          	    bom."Display_Box_Id" AS "Rm_Pk_Id"
-            FROM public.bom
-            LEFT JOIN "Drawing"
-                ON "Drawing"."Compact_No_Modify_Drawing" = bom."Drawing_No"
-            LEFT JOIN "Outer"
-                ON bom."Outer_Id" = "Outer"."Outer_Id"
-            WHERE "Drawing"."Part_No" IS NOT NULL 
-            AND "Drawing"."Part_No" = $1
-            AND bom."Display_Box_Id" IS NOT NULL
-            ORDER BY "Drawing"."Part_No" ASC 
+            SELECT 
+                partbox.partno AS "Part_No",
+                partbox.code_size AS "Rm_Pk_Id"
+            FROM public."Package"
+            LEFT JOIN (
+                SELECT 
+                    partno,
+                    CONCAT(code, '-', size) AS code_size
+                FROM public.std_box_code
+            ) AS partbox
+                ON public."Package"."Rm_Pk_Id" LIKE '%' || partbox.code_size || '%'
+            WHERE partbox.partno LIKE $1
         `;
+        //  const innerboxsql = `
+        //     SELECT DISTINCT
+        //         "Drawing"."Part_No",
+        //   	    bom."Display_Box_Id" AS "Rm_Pk_Id"
+        //     FROM public.bom
+        //     LEFT JOIN "Drawing"
+        //         ON "Drawing"."Compact_No_Modify_Drawing" = bom."Drawing_No"
+        //     LEFT JOIN "Outer"
+        //         ON bom."Outer_Id" = "Outer"."Outer_Id"
+        //     WHERE "Drawing"."Part_No" IS NOT NULL 
+        //     AND "Drawing"."Part_No" = $1
+        //     AND bom."Display_Box_Id" IS NOT NULL
+        //     ORDER BY "Drawing"."Part_No" ASC 
+        // `;
          const outerboxsql = `
-            SELECT DISTINCT
-                "Drawing"."Part_No",
-                bom."Outer_Id" 
-            FROM public.bom
-            LEFT JOIN "Drawing"
-                ON "Drawing"."Compact_No_Modify_Drawing" = bom."Drawing_No"
-            LEFT JOIN "Outer"
-                ON bom."Outer_Id" = "Outer"."Outer_Id"
-            WHERE "Drawing"."Part_No" IS NOT NULL
-            AND "bom"."Outer_Id"::text NOT LIKE '% -%'
-            AND "bom"."Outer_Id"::text NOT LIKE '%No%'
-            AND "Drawing"."Part_No"= $1
-            AND bom."Display_Box_Id" IS NOT NULL
-            ORDER BY "Drawing"."Part_No" ASC;
+            WITH outer_extracted AS (
+                SELECT 
+                    id,
+                    "Outer_Id",
+                    SUBSTRING("Name_Erp_Inner" FROM POSITION(' ' IN "Name_Erp_Inner") + 1) AS box_code
+                FROM public."Outer"
+            )
+            SELECT 
+                o."Outer_Id",
+                o.box_code,
+                partbox.partno AS "Part_No",
+                partbox.code_size
+            FROM outer_extracted AS o
+            LEFT JOIN (
+                SELECT 
+                    partno,
+                    CONCAT(code, '-', size) AS code_size
+                FROM public.std_box_code
+                WHERE code IS NOT NULL AND size IS NOT NULL
+            ) AS partbox
+                ON o.box_code LIKE '%' || partbox.code_size || '%'
+            WHERE partbox.partno = $1
         `;
+        //  const outerboxsql = `
+        //     SELECT DISTINCT
+        //         "Drawing"."Part_No",
+        //         bom."Outer_Id" 
+        //     FROM public.bom
+        //     LEFT JOIN "Drawing"
+        //         ON "Drawing"."Compact_No_Modify_Drawing" = bom."Drawing_No"
+        //     LEFT JOIN "Outer"
+        //         ON bom."Outer_Id" = "Outer"."Outer_Id"
+        //     WHERE "Drawing"."Part_No" IS NOT NULL
+        //     AND "bom"."Outer_Id"::text NOT LIKE '% -%'
+        //     AND "bom"."Outer_Id"::text NOT LIKE '%No%'
+        //     AND "Drawing"."Part_No"= $1
+        //     AND bom."Display_Box_Id" IS NOT NULL
+        //     ORDER BY "Drawing"."Part_No" ASC;
+        // `;
          const emarksql = `
             WITH emark_data AS (
                 SELECT
@@ -120,6 +158,7 @@ const getValuebypartno = async (req, res) =>{
             FROM emark_data
             WHERE partno = $1;
         `;
+
          const datasheetsql = `
             SELECT 
 
@@ -205,6 +244,11 @@ const getValuebypartno = async (req, res) =>{
             f.formulation
         ORDER BY MAX(o.created_at) DESC;
         `;
+         const weightsql = `
+         SELECT * FROM public.std_box
+         WHERE partno = $1
+         
+        `;
 
         const drawingResult = await dbconnect.query(drawingsql, [payload]);
         const drawingspecifiResult = await dbconnect.query(drawingspecificsql, [payload]);
@@ -214,6 +258,7 @@ const getValuebypartno = async (req, res) =>{
         const foamResult = await dbconnect.query(foamsql, [payload]);
         const outerResult = await dbconnect.query(outerboxsql, [payload]);
         const emarksqlResult = await dbconnect.query(emarksql, [payload]);
+        const weightsqlResult = await dbconnect.query(weightsql, [payload]);
         res.status(200).json({
             data: {
                 drawingno: drawingResult.rows,
@@ -224,7 +269,8 @@ const getValuebypartno = async (req, res) =>{
                 innerbox: innerboxResult.rows,
                 foam: foamResult.rows,
                 outer: outerResult.rows,
-                emark: emarksqlResult.rows
+                emark: emarksqlResult.rows,
+                weight: weightsqlResult.rows
                 
             },
             success: true,
